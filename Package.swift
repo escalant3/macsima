@@ -1,17 +1,27 @@
 // swift-tools-version: 6.2
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+import Foundation
 import PackageDescription
 
 // With only the Command Line Tools installed (no Xcode), SwiftPM finds neither
 // Testing.framework nor lib_TestingInterop.dylib, so `swift test` fails with
-// "no such module 'Testing'". These paths fix that and are harmless with Xcode.
+// "no such module 'Testing'". These paths fix that. They are added only when
+// the Command Line Tools are the selected developer directory: with Xcode, its
+// newer test macros met the tools' older Testing.framework (Xcode 27.2's
+// macros call Testing.__SourceBounds, which Swift 6.3's library lacks).
 let cltDeveloper = "/Library/Developer/CommandLineTools/Library/Developer"
-let cltTestingFlags: [String] = [
+let selectedDeveloperDir = Context.environment["DEVELOPER_DIR"]
+    ?? (try? FileManager.default.destinationOfSymbolicLink(atPath: "/var/db/xcode_select_link"))
+    ?? ""
+let usesCommandLineTools = selectedDeveloperDir.hasPrefix("/Library/Developer/CommandLineTools")
+let cltTestingSwiftSettings: [SwiftSetting] =
+    usesCommandLineTools ? [.unsafeFlags(["-F", "\(cltDeveloper)/Frameworks"])] : []
+let cltTestingLinkerSettings: [LinkerSetting] = usesCommandLineTools ? [.unsafeFlags([
     "-F", "\(cltDeveloper)/Frameworks",
     "-Xlinker", "-rpath", "-Xlinker", "\(cltDeveloper)/Frameworks",
     "-Xlinker", "-rpath", "-Xlinker", "\(cltDeveloper)/usr/lib",
-]
+])] : []
 
 let package = Package(
     name: "Macsima",
@@ -49,24 +59,24 @@ let package = Package(
         .testTarget(
             name: "MaximaKitTests",
             dependencies: ["MaximaKit"],
-            swiftSettings: [.unsafeFlags(["-F", "\(cltDeveloper)/Frameworks"])],
-            linkerSettings: [.unsafeFlags(cltTestingFlags)]
+            swiftSettings: cltTestingSwiftSettings,
+            linkerSettings: cltTestingLinkerSettings
         ),
         .testTarget(
             name: "WorksheetKitTests",
             dependencies: ["WorksheetKit", .product(name: "ZIPFoundation", package: "ZIPFoundation")],
-            swiftSettings: [.unsafeFlags(["-F", "\(cltDeveloper)/Frameworks"])]
+            swiftSettings: cltTestingSwiftSettings
         ),
         .testTarget(
             name: "MacsimaUITests",
             dependencies: ["MacsimaUI", "WorksheetKit"],
-            swiftSettings: [.unsafeFlags(["-F", "\(cltDeveloper)/Frameworks"])]
+            swiftSettings: cltTestingSwiftSettings
         ),
         .testTarget(
             name: "WXMLKitTests",
             dependencies: ["WXMLKit", "MaximaKit", "WorksheetKit"],
             exclude: ["Snapshots"],
-            swiftSettings: [.unsafeFlags(["-F", "\(cltDeveloper)/Frameworks"])]
+            swiftSettings: cltTestingSwiftSettings
         ),
     ],
     swiftLanguageModes: [.v6]
