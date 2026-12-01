@@ -177,18 +177,21 @@ public struct ImageOutputView: View {
     }
 
     @Environment(\.worksheetScale) private var scale
+    @Environment(\.displayScale) private var displayScale
 
     public var body: some View {
         let metrics = WorksheetMetrics(scale: scale)
+        let width = Self.width(of: image, ppi: ppi) * scale
         HStack(alignment: .center, spacing: metrics.mathGap) {
             Text(label.map { "(\($0))" } ?? "")
                 .font(.system(size: metrics.gutterFontSize, design: .monospaced))
                 .foregroundStyle(Color(white: 0.54))
                 .frame(minWidth: metrics.gutterWidth, alignment: .trailing)
-            Image(nsImage: image)
+            // Shrunk to the screen's pixels here: see ImageDecoding.downsampled.
+            Image(nsImage: ImageDecoding.downsampled(image, toPixelWidth: Int((width * displayScale).rounded(.up))))
                 .resizable()
                 .aspectRatio(contentMode: .fit)
-                .frame(maxWidth: Self.width(of: image, ppi: ppi) * scale)
+                .frame(maxWidth: width)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
