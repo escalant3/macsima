@@ -133,7 +133,7 @@ struct ContentsPanel: View {
         } else {
             List(headings, id: \.self) { i in
                 let cell = sheet.cells[i]
-                Button { controller.focus(cell.id, caret: .end) } label: {
+                Button { controller.goToHeading(cell.id) } label: {
                     HStack(spacing: 6) {
                         Text(Self.title(of: cell))
                             .font(cell.kind == .title ? .headline : cell.kind == .section ? .body.weight(.medium) : .body)

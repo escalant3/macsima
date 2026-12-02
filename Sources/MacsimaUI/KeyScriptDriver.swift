@@ -224,7 +224,7 @@ enum KeyScriptDriver {
             // `contents-click <n>`: the n-th heading (0-based) in the contents panel.
             if let n = Int(rest), let c = WorksheetController.keyController {
                 let headings = c.document.worksheet.cells.filter { $0.kind.isHeading }
-                if n < headings.count { c.focus(headings[n].id, caret: .end) }
+                if n < headings.count { c.goToHeading(headings[n].id) }
             }
         case "help-back":
             WorksheetController.keyController?.help.back()
@@ -422,7 +422,8 @@ enum KeyScriptDriver {
         info["renderTimeouts"] = MathSnapshotRenderer.shared.timeouts
         info["windowWidth"] = Int(documentWindow?.contentLayoutRect.width ?? 0)
         // The focused editor's caret against the worksheet's visible area, in window points.
-        if let editor = NSApp.keyWindow?.firstResponder as? CellTextView, let scroll = editor.enclosingScrollView,
+        if let editor = (NSApp.keyWindow?.firstResponder as? CellTextView) ?? controller.focusedCell.flatMap(controller.existingEditor(for:)),
+           let scroll = editor.enclosingScrollView,
            let caret = editor.caretRect(at: editor.selectedRange().location) {
             let c = editor.convert(caret, to: nil)
             var v = scroll.convert(scroll.bounds, to: nil)

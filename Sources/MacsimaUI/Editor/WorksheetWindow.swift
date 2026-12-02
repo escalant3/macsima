@@ -49,7 +49,11 @@ struct WorksheetWindow: View {
                 if let s = controller.mathSelection { proxy.scrollTo(OutputScrollID(cell: s.cell, output: s.output)) }
             }
             .onChange(of: controller.focusRequest) {
-                if let id = controller.focusedCell { withAnimation { proxy.scrollTo(id) } }
+                // A heading picked in the Contents panel goes to the top; other
+                // cells only come into view.
+                guard let id = controller.focusedCell else { return }
+                let anchor: UnitPoint? = controller.takeScrollToTop(id) ? .top : nil
+                withAnimation { proxy.scrollTo(id, anchor: anchor) }
             }
             .onChange(of: controller.scrollRequest?.serial) {
                 guard let id = controller.scrollRequest?.cell else { return }
