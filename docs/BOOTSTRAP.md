@@ -102,7 +102,7 @@ The dialect follows MathML in spirit (the Lisp file credits David Drysdale's Mat
 ### Interrupt and kill
 
 - **Interrupt, preferred:** Maxima's Lisp opens a second connection to the same server and sends the token; after that the app writes `interrupt` plus a newline on it. This needs a Lisp with threads, and `wxMathML.lisp` reports whether the channel is available. Confirmed in Phase 0 on Homebrew's SBCL 2.6.9: threads are on, the glue reports the channel available, and an interrupt through it stopped a long integrate; SIGINT to the process group also worked.
-- **Interrupt, fallback on POSIX:** send SIGINT to the child.
+- **Interrupt, fallback on POSIX:** send SIGINT to the child. Unreliable while a question waits (found 2026-12-02): in about 1 of 10 loaded test runs nothing comes back, pressing again may not help (three more presses didn't), and once Maxima exited. The cause is not known; `main` at a41761e hangs in the same test suite too. The app only uses SIGINT when there is no interrupt channel. `interruptWhileAQuestionWaits` (signal) now fails instead of hanging the whole test run.
 - **Kill:** close the socket and Maxima's stdin, send SIGTERM then SIGKILL to the process and its children, wait up to two seconds, then delete leftover `maxout*` gnuplot and PNG files in Maxima's temp folder.
 - **Orphan guard:** wxMaxima keeps a signal-safe list of child process IDs and kills them from SIGTERM, SIGINT and SIGHUP handlers, because a Maxima busy computing only notices a closed socket when it next reads.
 
