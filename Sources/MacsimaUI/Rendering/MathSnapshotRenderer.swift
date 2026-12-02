@@ -164,6 +164,9 @@ public struct MathImageOutputView: View {
     @State private var layout: MathLayout?
     /// What the last click selected first, so a second click there grows it.
     @State private var lastClick: MathSelection?
+    /// Where Shift-clicks extend from, and what the last one selected: the
+    /// anchor holds only while that is still the selection.
+    @State private var extended: (anchor: MathSelection, result: MathSelection)?
 
     public init(mathML: String, label: String?, wraps: Bool = true, tree: MathTree? = nil,
                 selection: MathSelection? = nil, onSelect: (@MainActor (MathSelection?) -> Void)? = nil) {
@@ -241,6 +244,7 @@ public struct MathImageOutputView: View {
     private func dragged(_ g: DragGesture.Value) {
         guard let layout, let onSelect,
               hypot(g.translation.width, g.translation.height) >= Self.clickDistance else { return }
+        if extend(to: g.location) { return }
         // Worked out afresh on every move, as in wxMaxima.
         let rect = CGRect(x: min(g.startLocation.x, g.location.x), y: min(g.startLocation.y, g.location.y),
                           width: max(abs(g.translation.width), 1), height: max(abs(g.translation.height), 1))
@@ -248,9 +252,24 @@ public struct MathImageOutputView: View {
         onSelect(layout.select(rect))
     }
 
+    /// Shift-click, or a drag with Shift down: from what was selected before
+    /// to the pointer. False without Shift or without a selection here.
+    private func extend(to point: CGPoint) -> Bool {
+        guard NSEvent.modifierFlags.contains(.shift), let layout, let onSelect, let selection else { return false }
+        let anchor = extended.flatMap { $0.result == selection ? $0.anchor : nil } ?? selection
+        lastClick = nil
+        // Beside the math, the selection stays.
+        if let new = layout.extend(anchor, to: point) {
+            extended = (anchor, new)
+            onSelect(new)
+        }
+        return true
+    }
+
     private func ended(_ g: DragGesture.Value) {
         guard let layout, let onSelect,
               hypot(g.translation.width, g.translation.height) < Self.clickDistance else { return }
+        if extend(to: g.location) { return }
         let hit = layout.select(CGRect(x: g.location.x, y: g.location.y, width: 1, height: 1))
         if let hit, hit == lastClick, let selection {
             onSelect(layout.enclosing(selection) ?? selection)

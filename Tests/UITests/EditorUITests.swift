@@ -218,6 +218,10 @@ final class EditorUITests: XCTestCase {
         // From the first symbol to the third: e+d.
         first.press(forDuration: 0.1, thenDragTo: first.withOffset(CGVector(dx: 30, dy: 0)))
         XCTAssertEqual(copied(), "e+d")
+        // The same with a click and a Shift-click.
+        first.click()
+        XCUIElement.perform(withKeyModifiers: .shift) { first.withOffset(CGVector(dx: 30, dy: 0)).click() }
+        XCTAssertEqual(copied(), "e+d")
         // The context menu copies the selected part too.
         first.press(forDuration: 0.1, thenDragTo: first.withOffset(CGVector(dx: 30, dy: 0)))
         output.rightClick()

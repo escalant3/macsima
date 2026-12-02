@@ -70,6 +70,39 @@ struct MathSelectionTests {
         #expect(l.rects(of: try #require(all)) == [CGRect(x: 0, y: 0, width: 50, height: 20)])
     }
 
+    @Test func aShiftClickSelectsFromTheAnchorToThePoint() throws {
+        let l = try layout(sum, sumRects)
+        let run = l.extend(.node(4), to: CGPoint(x: 45, y: 10))
+        #expect(run == .run(parent: 1, first: 4, last: 6))
+        // The other way from the same anchor; back onto it; beside the math.
+        #expect(l.extend(.node(4), to: CGPoint(x: 5, y: 10)) == .run(parent: 1, first: 2, last: 4))
+        #expect(l.extend(.node(4), to: CGPoint(x: 25, y: 10)) == .node(4))
+        #expect(l.extend(.node(4), to: CGPoint(x: 90, y: 10)) == nil)
+        // A run grows; a point inside it changes nothing.
+        #expect(l.extend(.run(parent: 1, first: 2, last: 4), to: CGPoint(x: 45, y: 10)) == .run(parent: 1, first: 2, last: 6))
+        #expect(l.extend(.run(parent: 1, first: 2, last: 4), to: CGPoint(x: 15, y: 10)) == .run(parent: 1, first: 2, last: 4))
+        #expect(l.extend(.node(1), to: CGPoint(x: 15, y: 10)) == .node(1))
+    }
+
+    @Test func joiningFractionsAndMatrixEntries() throws {
+        // math 0, mfrac 1, mrow 2 (mi 3, mo 4, mn 5), mn 6: over the bar, the fraction.
+        let fraction = try #require(MathMLTranslator.translate(
+            "<math><mfrac><mrow><mi>x</mi><mo>+</mo><mn>1</mn></mrow><mn>2</mn></mfrac></math>").tree)
+        #expect(fraction.joining(.node(3), .node(6)) == .node(1))
+        #expect(fraction.joining(.node(3), .node(5)) == .run(parent: 2, first: 3, last: 5))
+        let matrix = try #require(MathMLTranslator.translate(
+            "<math><tb><mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr><mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr></tb></math>").tree)
+        let t = try #require(matrix.nodes.firstIndex { $0.name == "tb" })
+        func leaf(_ name: String) throws -> MathSelection {
+            .node(try #require(matrix.nodes.firstIndex { $0.name == "mi" && $0.children == [.text(name)] }))
+        }
+        #expect(matrix.joining(try leaf("b"), try leaf("c")) == .block(table: t, rows: 0...1, columns: 0...1))
+        #expect(matrix.joining(try leaf("b"), try leaf("d")) == .block(table: t, rows: 0...1, columns: 1...1))
+        let entry = MathSelection.block(table: t, rows: 0...0, columns: 0...0)
+        #expect(matrix.joining(entry, try leaf("a")) == entry)
+        #expect(matrix.joining(entry, try leaf("b")) == .block(table: t, rows: 0...0, columns: 0...1))
+    }
+
     @Test func enclosingGrowsToTheNextLargerPart() throws {
         let l = try layout(sum, sumRects)
         #expect(l.enclosing(.node(4)) == .node(1))

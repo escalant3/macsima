@@ -226,6 +226,12 @@ public struct MathLayout: Sendable {
         return nil
     }
 
+    /// What Shift-clicking at `point` selects after `anchor`: everything from
+    /// one to the other (MathTree.joining). Nil when the point misses the math.
+    public func extend(_ anchor: MathSelection, to point: CGPoint) -> MathSelection? {
+        select(CGRect(x: point.x, y: point.y, width: 1, height: 1)).map { normalized(tree.joining(anchor, $0)) }
+    }
+
     /// Where the selection is drawn, line by line.
     public func rects(of selection: MathSelection) -> [CGRect] {
         switch selection {
@@ -282,5 +288,70 @@ extension MathTree {
             }
             return .element(name: "tb", attributes: table.attributes, children: kept)
         }
+    }
+
+    /// The smallest selection holding both, by the expression and not by
+    /// where its lines broke: a run of one row's children, a block of one
+    /// matrix's entries, or else the node that holds them.
+    public func joining(_ a: MathSelection, _ b: MathSelection) -> MathSelection {
+        let ends = members(a) + members(b)
+        // The path from each end up to the root; the deepest node on all of them.
+        let paths = ends.map(path)
+        guard let c = paths[0].first(where: { n in paths.allSatisfy { $0.contains(n) } }) else { return .node(rootID) }
+        // The matrix whose entries hold them, unless one entry holds them all.
+        let table = nodes[c].name == "tb" ? c
+            : nodes[c].name == "mtr" && parent[c] >= 0 && nodes[parent[c]].name == "tb" ? parent[c] : nil
+        if let table {
+            let rows = children[table].filter { nodes[$0].name == "mtr" }
+            var rowHits: [Int] = [], columnHits: [Int] = []
+            for path in paths {
+                guard let r = rows.firstIndex(where: { path.contains($0) }) else { return .node(table) }
+                let entries = children[rows[r]].filter { nodes[$0].name == "mtd" }
+                rowHits.append(r)
+                if let e = entries.firstIndex(where: { path.contains($0) }) {
+                    columnHits.append(e)
+                } else {
+                    columnHits += [0, max(entries.count - 1, 0)]   // a whole row
+                }
+            }
+            return .block(table: table, rows: rowHits.min()!...rowHits.max()!,
+                          columns: columnHits.min()!...columnHits.max()!)
+        }
+        // One of them is the node itself, or inside it: nothing to add.
+        if ends.contains(c) {
+            if a == b { return a }
+            if case .block = a, members(a) == [c] { return a }
+            if case .block = b, members(b) == [c] { return b }
+            return .node(c)
+        }
+        guard let name = nodes[c].name, MathLayout.rows.contains(name) else { return .node(c) }
+        let hits = paths.compactMap { path in path.firstIndex(of: c).map { path[$0 - 1] } }
+            .sorted { place[$0] < place[$1] }
+        guard let low = hits.first, let high = hits.last else { return .node(c) }
+        return low == high ? .node(low) : .run(parent: c, first: low, last: high)
+    }
+
+    /// The nodes at a selection's ends.
+    private func members(_ selection: MathSelection) -> [Int] {
+        switch selection {
+        case .node(let id): return [id]
+        case .run(_, let first, let last): return [first, last]
+        case .block(let t, let rowRange, let columnRange):
+            let rows = children[t].filter { nodes[$0].name == "mtr" }
+            let corners = [(rowRange.lowerBound, columnRange.lowerBound), (rowRange.upperBound, columnRange.upperBound)]
+            let found = corners.compactMap { r, c -> Int? in
+                guard rows.indices.contains(r) else { return nil }
+                let entries = children[rows[r]].filter { nodes[$0].name == "mtd" }
+                return entries.indices.contains(c) ? entries[c] : nil
+            }
+            return found.isEmpty ? [t] : found.count == 2 && found[0] == found[1] ? [found[0]] : found
+        }
+    }
+
+    /// A node and those above it, up to the root.
+    private func path(_ id: Int) -> [Int] {
+        var out = [id]
+        while let last = out.last, parent[last] >= 0 { out.append(parent[last]) }
+        return out
     }
 }
