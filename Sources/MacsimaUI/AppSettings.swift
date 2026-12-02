@@ -13,6 +13,7 @@ enum AppSettings {
     static let defaultMaximaPath = "/opt/homebrew/bin/maxima"
     static let gnuplotPathKey = "GnuplotPath"
     static let defaultGnuplotPath = "/opt/homebrew/bin/gnuplot"
+    static let maximaOptionsKey = "MaximaOptions"
     static let abortOnErrorKey = "AbortOnError"
     static let arrowKeysSkipOutputKey = "ArrowKeysSkipOutput"
     static let notifyInBackgroundKey = "NotifyInBackground"
@@ -79,12 +80,21 @@ enum AppSettings {
         var config = MaximaConfiguration()
         config.maximaPath = maximaPath
         config.gnuplotPath = gnuplotPath
+        // With a quote left open, none (Settings says so).
+        config.arguments = MaximaConfiguration.splitArguments(defaults.string(forKey: maximaOptionsKey) ?? "") ?? []
         config.abortCellOnError = abortOnError
         if await GnuplotProbe.shared.hasPNGCairo(gnuplot: config.gnuplotPath) {
             config.additionalSetupLines.append(":lisp-quiet (setq $wxplot_pngcairo t)\n")
         }
         if plotsAsSVG { config.additionalSetupLines.append(svgSetupLine) }
         return config
+    }
+
+    /// Where Maxima looks for the user's maxima-init.mac and
+    /// wxmaxima-init.mac (which the glue loads, as in wxMaxima).
+    static var maximaUserFolder: URL {
+        if let folder = ProcessInfo.processInfo.environment["MAXIMA_USERDIR"], !folder.isEmpty { return URL(filePath: folder) }
+        return FileManager.default.homeDirectoryForCurrentUser.appending(path: ".maxima", directoryHint: .isDirectory)
     }
 
     /// The monospaced families installed, for the code font menu.
@@ -134,6 +144,7 @@ struct SettingsView: View {
 private struct MaximaSettings: View {
     @AppStorage(AppSettings.maximaPathKey, store: AppSettings.store) private var maximaPath = ""
     @AppStorage(AppSettings.gnuplotPathKey, store: AppSettings.store) private var gnuplotPath = ""
+    @AppStorage(AppSettings.maximaOptionsKey, store: AppSettings.store) private var options = ""
     @AppStorage(AppSettings.abortOnErrorKey, store: AppSettings.store) private var abortOnError = true
     @AppStorage(AppSettings.plotFormatKey, store: AppSettings.store) private var plotFormat = "png"
 
@@ -142,6 +153,19 @@ private struct MaximaSettings: View {
             Section {
                 PathField(title: "Maxima", path: $maximaPath, fallback: AppSettings.defaultMaximaPath)
                 PathField(title: "gnuplot", path: $gnuplotPath, fallback: AppSettings.defaultGnuplotPath)
+                VStack(alignment: .leading, spacing: 4) {
+                    TextField("Maxima options", text: $options, prompt: Text(verbatim: "-X '--dynamic-space-size 4000'"))
+                        .autocorrectionDisabled()
+                    if MaximaConfiguration.splitArguments(options) == nil {
+                        Label("A quote is not closed: the options are not used.", systemImage: "exclamationmark.triangle")
+                            .font(.footnote).foregroundStyle(.orange)
+                    }
+                }
+                LabeledContent("Startup files") {
+                    Button("Show in Finder") { NSWorkspace.shared.open(AppSettings.maximaUserFolder) }
+                        .disabled(!FileManager.default.fileExists(atPath: AppSettings.maximaUserFolder.path))
+                        .help("The folder with maxima-init.mac and wxmaxima-init.mac, which Maxima runs when it starts")
+                }
             } footer: {
                 Text("Used by Maxima sessions started or restarted after the change.")
                     .font(.footnote).foregroundStyle(.secondary)

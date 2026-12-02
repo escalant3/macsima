@@ -126,7 +126,7 @@ public final class ProcessTransport: MaximaTransport {
         if let folder = configuration.initialFolder { env["MAXIMA_INITIAL_FOLDER"] = folder }
         let port = state.withLock { $0.port }
         return try MaximaProcess(
-            path: configuration.maximaPath, arguments: ["-s", String(port)], environment: env,
+            path: configuration.maximaPath, arguments: ["-s", String(port)] + configuration.arguments, environment: env,
             logPath: temp.logPath
         ) { [weak self] status in
             waiter.resolve(.exited(status))

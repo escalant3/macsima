@@ -416,6 +416,8 @@ elif script == "settings-basics":
     plot = [c for c in d(4)["cells"] if c["input"].startswith("wxplot2d")][0]
     check(any(o.startswith("image %t") and " svg" in o for o in plot["outputs"]), f"plots come as SVG: {plot['outputs']}")
     check(d(5)["zoom"] == 150, f"a new worksheet starts at the default zoom: {d(5)['zoom']}")
+    out = d(8)["cells"][0]["outputs"]
+    check(any("3000" in o for o in out), f"Maxima's options from Settings are used: {out}")
     s7 = {c["input"].strip(): c for c in d(7)["cells"]}
     check(s7["1/0;"]["outputs"][0].startswith("error") and s7["7;"]["outputs"] == ["math %o3 7"]
           and s7["8;"]["outputs"] == [] and d(7)["state"] == "idle",

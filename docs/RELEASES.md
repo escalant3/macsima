@@ -27,6 +27,8 @@ wxMaxima stay in `docs/PARITY.md`.
   and the plots insert the command, ready to fill in. A name can be added to the Variables panel.
 - **Extending a math selection** (done 2026-12-02). Shift-click selects from what was selected to the pointer.
 - **Completing units** (done 2026-12-02). With ezunits loaded, Esc after a backquote (``5 ` kilo``) completes units.
+- **Maxima's options** (done 2026-12-02). Settings › Maxima takes command-line options, for instance
+  `-X '--dynamic-space-size 4000'` for more memory, and shows the folder of the startup files.
 - **`.wxmx` files** carry local times inside, not UTC (done 2026-12-02).
 
 ### Checks before this release
@@ -47,6 +49,7 @@ in `docs/RELEASING.md` waits for them.
   Esc in a string. Save As to another folder moves the working directory: `load` finds a file there.
 - [ ] **Commands on a result**: select part of an output with the mouse and use the context menu (the key script acts on
   whole outputs only).
+- [ ] **Settings › Maxima**: how the options field and Startup files look; Show in Finder opens `~/.maxima`.
 - [ ] **Shift-click in math**: click one term of a sum, Shift-click another; also across a broken line and in a matrix.
 - [ ] **UI tests** (`Tests/UITests/README.md`): not run since the evaluation is followed.
 

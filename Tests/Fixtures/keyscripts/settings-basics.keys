@@ -45,9 +45,15 @@ wait 5
 dump .build/keyscripts/settings-4.json
 # New worksheets take the default zoom.
 setting DefaultZoom 150
+# Maxima's options reach the sessions started from now on.
+setting MaximaOptions -X '--dynamic-space-size 3000'
 key n cmd
 wait 3
 dump .build/keyscripts/settings-5.json
+type :lisp (/ (sb-ext:dynamic-space-size) 1048576)
+key return shift
+wait 2
+dump .build/keyscripts/settings-8.json
 # The Settings window itself.
 key , cmd
 wait 2

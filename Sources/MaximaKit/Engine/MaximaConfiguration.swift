@@ -31,7 +31,43 @@ public struct MaximaConfiguration: Sendable {
     /// app uses it for `(setq $wxplot_pngcairo t)` when gnuplot has pngcairo.
     public var additionalSetupLines: [String] = []
 
+    /// Command-line options for Maxima, after `-s <port>`.
+    public var arguments: [String] = []
+
     public init() {}
+
+    /// Splits options as a shell would, without expanding anything: spaces
+    /// separate, quotes and backslashes keep them
+    /// (`-X '--dynamic-space-size 4000'`). Nil when a quote is left open.
+    public static func splitArguments(_ text: String) -> [String]? {
+        var words: [String] = []
+        var word: String?
+        var quote: Character?
+        var escaped = false
+        for c in text {
+            if escaped {
+                // In double quotes, \ only escapes " and itself.
+                if quote == "\"", c != "\"", c != "\\" { word = (word ?? "") + "\\" }
+                word = (word ?? "") + String(c)
+                escaped = false
+            } else if c == "\\", quote != "'" {
+                escaped = true
+            } else if let open = quote {
+                if c == open { quote = nil } else { word = (word ?? "") + String(c) }
+            } else if c == "'" || c == "\"" {
+                quote = c
+                word = word ?? ""
+            } else if c.isWhitespace {
+                if let done = word { words.append(done) }
+                word = nil
+            } else {
+                word = (word ?? "") + String(c)
+            }
+        }
+        guard quote == nil, !escaped else { return nil }
+        if let done = word { words.append(done) }
+        return words
+    }
 }
 
 public enum MaximaError: Error, Equatable, Sendable, CustomStringConvertible {

@@ -148,6 +148,16 @@
         }
       }
     },
+    "A quote is not closed: the options are not used." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falta cerrar una comilla: las opciones no se usan."
+          }
+        }
+      }
+    },
     "Aa" : {
       "localizations" : {
         "es" : {
@@ -1618,6 +1628,16 @@
         }
       }
     },
+    "Maxima options" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opciones de Maxima"
+          }
+        }
+      }
+    },
     "Maxima stopped in the debugger." : {
       "comment" : "Notification",
       "localizations" : {
@@ -2191,6 +2211,16 @@
         }
       }
     },
+    "Show in Finder" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar en el Finder"
+          }
+        }
+      }
+    },
     "Show the stack frames" : {
       "localizations" : {
         "es" : {
@@ -2240,6 +2270,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Iniciando Maxima…"
+          }
+        }
+      }
+    },
+    "Startup files" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos de inicio"
           }
         }
       }
@@ -2553,6 +2593,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El primer argumento de subst() no es una ecuación ni una lista de ecuaciones. Lo más probable es que le falte un \"=\"."
+          }
+        }
+      }
+    },
+    "The folder with maxima-init.mac and wxmaxima-init.mac, which Maxima runs when it starts" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La carpeta con maxima-init.mac y wxmaxima-init.mac, que Maxima ejecuta al iniciarse"
           }
         }
       }

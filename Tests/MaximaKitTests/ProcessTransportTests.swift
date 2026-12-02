@@ -22,6 +22,26 @@ struct ProcessTransportTests {
         return (raw, scanned)
     }
 
+    @Test func optionsAreSplitAsAShellWould() {
+        func split(_ s: String) -> [String]? { MaximaConfiguration.splitArguments(s) }
+        #expect(split("") == [])
+        #expect(split("  -q   --init=mine ") == ["-q", "--init=mine"])
+        #expect(split("-X '--dynamic-space-size 4000'") == ["-X", "--dynamic-space-size 4000"])
+        #expect(split(#"-r "a \"b\" \c" x\ y ''"#) == ["-r", #"a "b" \c"#, "x y", ""])
+        #expect(split("-X '--dynamic") == nil)
+        #expect(split("$HOME *") == ["$HOME", "*"], "nothing is expanded")
+    }
+
+    @Test(.enabled(if: Integration.maximaAvailable)) func optionsReachMaxima() async throws {
+        var config = MaximaConfiguration()
+        config.arguments = try #require(MaximaConfiguration.splitArguments("-X '--dynamic-space-size 3000'"))
+        let session = MaximaSession(configuration: config)
+        try await session.start()
+        let events = await drain(try await session.evaluate(cellID: "a", text: ":lisp (/ (sb-ext:dynamic-space-size) 1048576)"))
+        #expect(events.contains { String(describing: $0).contains("3000") })
+        await session.shutdown()
+    }
+
     @Test func missingExecutable() async throws {
         var config = MaximaConfiguration()
         config.maximaPath = "/nonexistent/maxima"
