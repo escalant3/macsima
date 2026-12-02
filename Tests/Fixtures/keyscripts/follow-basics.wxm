@@ -1,0 +1,203 @@
+/* [wxMaxima batch file version 1] [ DO NOT EDIT BY HAND! ]*/
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), integrate(x^0/(1+x),x));
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), integrate(x^1/(1+x),x));
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), integrate(x^2/(1+x),x));
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), integrate(x^3/(1+x),x));
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), integrate(x^4/(1+x),x));
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+wxplot2d(sin(x),[x,0,5])$
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), integrate(x^6/(1+x),x));
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), integrate(x^7/(1+x),x));
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), integrate(x^8/(1+x),x));
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), integrate(x^9/(1+x),x));
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), 10/7);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), 11/7);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+wxplot2d(sin(x),[x,0,5])$
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), 13/7);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), 14/7);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), 15/7);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), 16/7);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), 17/7);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), 18/7);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), 19/7);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+asksign(zz);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), 21/7);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), 22/7);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), 23/7);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), 24/7);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), 25/7);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), 26/7);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), 27/7);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), 28/7);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), 29/7);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+asksign(ww);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), 31/7);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), 32/7);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), 33/7);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), 34/7);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), 35/7);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), 36/7);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), 37/7);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+(for k thru 150000 do sin(0.5), 38/7);
+/* [wxMaxima: input   end   ] */
+
+
+/* [wxMaxima: input   start ] */
+makelist(1/(k+1),k,1,5);
+/* [wxMaxima: input   end   ] */
+
+
+/* [ Created with wxMaxima version 26.09.0 ] */

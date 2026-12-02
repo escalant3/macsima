@@ -420,6 +420,34 @@ elif script == "bottom-scroll":
     check(d1["caret"]["visible"], f"after Return at the bottom, the new line is in view: {d1['caret']}")
     check(d2["caret"]["visible"], f"a line that wraps at the bottom stays in view: {d2['caret']}")
     check(d3["caret"]["visible"], f"after Cmd+Z, the caret is in view: {d3['caret']}")
+elif script == "follow-basics":
+    d1, d2, d3, d4, d5, d6 = (dump("follow", n) for n in range(1, 7))
+    check(len(d1["cells"]) == 40 and 0 in d1["onScreen"] and 20 not in d1["onScreen"],
+          f"40 cells, the question's cell is out of view: {d1['onScreen']}")
+    check(d2["state"] == "question" and d2["asking"] == 20 and 20 in d2["onScreen"] and 0 not in d2["onScreen"],
+          f"Cmd+R scrolls along to the question: {d2['state']} {d2['asking']} {d2['onScreen']}")
+    check(d2["answerField"] and d2["follows"], "the answer field is in view and has the keyboard")
+    check(d3["cells"][20]["outputs"] == ["question Is zz positive, negative or zero? answer=pos;", "math %o21 pos"],
+          f"the answer typed there arrived: {d3['cells'][20]['outputs']}")
+    check(d3["follows"] and 0 not in d3["onScreen"], f"after the answer the view goes on, not back to the first cell: {d3['onScreen']}")
+    check(d4["state"] == "question" and d4["asking"] == 30 and 1 in d4["onScreen"] and 30 not in d4["onScreen"] and not d4["follows"],
+          f"after moving to another cell, the next question leaves the view alone: {d4['onScreen']}")
+    check(30 in d5["onScreen"] and d5["answerField"] and d5["follows"],
+          f"Follow Evaluation goes to the question, ready to type: {d5['onScreen']} {d5['answerField']}")
+    check(d6["state"] == "idle" and 39 in d6["onScreen"] and d6["cells"][39]["focused"] and d6["firstResponder"] == "CellTextView",
+          f"at the end the last cell is in view with the cursor: {d6['onScreen']} {d6['firstResponder']}")
+    check([c["input"] for c in d6["cells"]] == [c["input"] for c in d1["cells"]], "no answer was typed into a cell")
+elif script == "running-basics":
+    d1, d2, d3 = (dump("running", n) for n in range(1, 4))
+    def states(d): return [c["runState"] for c in d["cells"]]
+    # The dump has one entry per coloured piece: "offset:text=color".
+    def marked(d, i): return "".join(b.split(":", 1)[1].rsplit("=", 1)[0] for b in d["cells"][i]["backgrounds"]
+                                     if b.endswith("=MacsimaRunningStatement"))
+    check(states(d1) == ["running", "queued", "queued"], f"the first cell runs, the others wait: {states(d1)}")
+    check(marked(d1, 0).replace(" ", "") == "forkthru10^9dosin(0.5);", f"the loop alone is marked: {marked(d1, 0)!r}")
+    check(states(d2) == ["idle"] * 3 and not marked(d2, 0), f"after an interrupt the marks are gone: {states(d2)} {marked(d2, 0)!r}")
+    check(states(d3) == ["idle", "asking", "idle"] and marked(d3, 1) == "asksign(zz);",
+          f"a question marks its cell and statement: {states(d3)} {marked(d3, 1)!r}")
 elif script == "l10n-es":
     d1, d2 = dump("l10n", 1), dump("l10n", 2)
     bar = d1["menuBar"]

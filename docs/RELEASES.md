@@ -11,6 +11,13 @@ wxMaxima stay in `docs/PARITY.md`.
   the focus is in the panel. It searches the page shown, not the whole manual.
 - **Contents panel** (done 2026-12-02). Clicking a heading puts it at the top of the worksheet, with its section
   below it. Before, a heading further down ended at the bottom edge.
+- **Following the evaluation** (done 2026-12-02). Evaluate All Cells scrolls along with the cells as they run, as
+  wxMaxima does. A question comes into view with the keyboard in its answer field, also after Shift+Return, and a
+  folded section opens for it. Scrolling, typing or going to another cell stops this; the status bar then says
+  Maxima is asking a question, with Go to Question, or offers Follow Evaluation (also in the Maxima menu).
+- **What runs now** (done 2026-12-02). The bars of cells waiting to run are outlines, the running cell's is green and
+  one asking a question is yellow; the statement Maxima works on is highlighted. While another app is in front, a
+  notification says when Maxima asks a question, stops at an error or finishes (Settings › Worksheet).
 
 ## 0.4.1 (2026-11-12)
 

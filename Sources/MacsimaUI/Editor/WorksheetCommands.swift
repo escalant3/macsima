@@ -153,6 +153,9 @@ struct WorksheetCommands: Commands {
             Button("Interrupt") { controller?.interrupt() }
                 .keyboardShortcut(".", modifiers: .command)
             Button("Restart Maxima") { controller?.restart() }
+            // wxMaxima's Follow button; also goes to a waiting question.
+            Button("Follow Evaluation") { controller?.followEvaluation() }
+                .disabled(controller?.running.isEmpty ?? true)
             Divider()
             Toggle("Debug on Error", isOn: Binding(get: { controller?.debugOnError ?? false },
                                                    set: { controller?.setDebugOnError($0) }))

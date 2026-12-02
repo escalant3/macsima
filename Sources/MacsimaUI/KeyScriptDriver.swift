@@ -388,6 +388,7 @@ enum KeyScriptDriver {
         let cells = controller.document.worksheet.cells.map { cell -> [String: Any] in
             ["kind": cell.kind.rawValue, "input": cell.input, "outputs": cell.outputs.map(describe),
              "label": cell.inputLabel ?? -1, "stale": controller.staleCells.contains(cell.id),
+             "runState": controller.runState(of: cell.id).rawValue,
              "focused": cell.id == controller.focusedCell,
              "folded": cell.isFolded, "hidden": cell.isHidden,
              "formats": TextFormatting.attributes(cell.textFormats).map { "\($0.0)=\($0.1)" },
@@ -410,6 +411,12 @@ enum KeyScriptDriver {
         }
         var info: [String: Any] = ["cells": cells, "state": controller.sessionState.rawValue,
                                    "status": controller.statusMessage ?? "", "running": controller.running.count]
+        // Following the evaluation: the cells in view, the one asking, and the answer field.
+        info["onScreen"] = controller.document.worksheet.cells.indices.filter { controller.isOnScreen(controller.document.worksheet.cells[$0].id) }
+        info["asking"] = controller.asking.flatMap { controller.document.worksheet.index(of: $0) } ?? -1
+        info["follows"] = controller.followsEvaluation
+        let field = (NSApp.keyWindow?.firstResponder as? NSTextView).flatMap { $0 is CellTextView ? nil : $0 }
+        info["answerField"] = field.map { !$0.visibleRect.isEmpty } ?? false
         info["zoom"] = controller.document.worksheet.zoom
         let ids = controller.document.worksheet.cells.map(\.id)
         info["visible"] = controller.document.worksheet.visibleIndices

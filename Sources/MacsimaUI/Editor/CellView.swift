@@ -28,6 +28,11 @@ extension EnvironmentValues {
     @Entry var worksheetScale: CGFloat = 1
 }
 
+/// Where a cell is in the evaluation, shown on its bar.
+enum CellRunState: String {
+    case idle, queued, running, asking
+}
+
 /// One cell: its editor with the `(%iN)` gutter, then its outputs.
 struct CellView: View {
     let cell: Cell
@@ -41,6 +46,7 @@ struct CellView: View {
     var isSelected = false
     /// Its outputs came from a Maxima that has been restarted since: dimmed.
     var isStale = false
+    var runState = CellRunState.idle
     /// A click on the cell's bar or gutter; `extend` when Shift was held.
     var onBarClick: (_ extend: Bool) -> Void = { _ in }
     /// How many cells this folded heading hides (0 when not folded).
@@ -95,7 +101,7 @@ struct CellView: View {
                     .onTapGesture { onBarClick(NSEvent.modifierFlags.contains(.shift)) }
                     .accessibilityElement()
                     .accessibilityLabel("Select cell")
-                    .accessibilityValue(isSelected ? "selected" : "")
+                    .accessibilityValue(isSelected ? "selected" : runStateDescription)
                     .accessibilityAddTraits(.isButton)
                     .accessibilityIdentifier("cell-bar-\(index)")
                     // Outside the bar's accessibility element, so it is a button of its own.
@@ -127,10 +133,7 @@ struct CellView: View {
             .padding(.trailing, 6)
             .onHover { hovering = $0 }
             .background(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 1.5)
-                    .fill(isFocused || isSelected ? Color.accentColor : failed ? Color.red.opacity(0.7)
-                          : Color.secondary.opacity(cell.kind == .code ? 0.25 : 0))
-                    .frame(width: 3)
+                bar
             }
             if foldedCount > 0 {
                 Text("\(foldedCount) cells folded")
@@ -153,6 +156,22 @@ struct CellView: View {
                                : String(localized: "Parts of this cell are kept and saved back, not shown."),
                                systemImage: "chevron.right.circle")
             }
+        }
+    }
+
+    /// The bar left of the input. During an evaluation, as wxMaxima's
+    /// bracket: an outline while the cell waits its turn, wide while it
+    /// runs, yellow while its question waits.
+    @ViewBuilder private var bar: some View {
+        let shape = RoundedRectangle(cornerRadius: 1.5)
+        switch runState {
+        case .asking: shape.fill(Color.yellow).frame(width: 6)
+        case .running: shape.fill(Color.green).frame(width: 6)
+        case .queued: shape.strokeBorder(isFocused || isSelected ? Color.accentColor : Color.secondary, lineWidth: 1).frame(width: 5)
+        case .idle:
+            shape.fill(isFocused || isSelected ? Color.accentColor : failed ? Color.red.opacity(0.7)
+                       : Color.secondary.opacity(cell.kind == .code ? 0.25 : 0))
+                .frame(width: 3)
         }
     }
 
@@ -183,6 +202,15 @@ struct CellView: View {
     /// The last evaluation ended in an error (wxMaxima draws the cell's bracket red).
     private var failed: Bool {
         cell.outputs.contains { if case .error(let kind, _) = $0 { kind != "interrupted" } else { false } }
+    }
+
+    private var runStateDescription: String {
+        switch runState {
+        case .idle: ""
+        case .queued: String(localized: "waiting to run", comment: "Accessibility: a cell's state")
+        case .running: String(localized: "running", comment: "Accessibility: a cell's state")
+        case .asking: String(localized: "asking a question", comment: "Accessibility: a cell's state")
+        }
     }
 
     private var gutterLabel: String {

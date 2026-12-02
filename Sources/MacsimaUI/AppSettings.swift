@@ -15,6 +15,7 @@ enum AppSettings {
     static let defaultGnuplotPath = "/opt/homebrew/bin/gnuplot"
     static let abortOnErrorKey = "AbortOnError"
     static let arrowKeysSkipOutputKey = "ArrowKeysSkipOutput"
+    static let notifyInBackgroundKey = "NotifyInBackground"
     static let plotFormatKey = "PlotFormat"
     static let codeFontKey = "CodeFont"
     static let codeSizeKey = "CodeSize"
@@ -57,6 +58,8 @@ enum AppSettings {
     /// Up and Down go from input to input, never stopping on outputs
     /// (wxMaxima's "arrow keys skip output"; off by default).
     static var arrowKeysSkipOutput: Bool { defaults.bool(forKey: arrowKeysSkipOutputKey) }
+    /// Notify about questions, errors and finished evaluations while another app is in front.
+    static var notifyInBackground: Bool { defaults.object(forKey: notifyInBackgroundKey) as? Bool ?? true }
     /// New plots as SVG (`wxplot_usesvg`) instead of PNG.
     static var plotsAsSVG: Bool { defaults.string(forKey: plotFormatKey) == "svg" }
     /// A font family for code cells; empty for the system's monospaced font.
@@ -198,6 +201,7 @@ private struct WorksheetSettings: View {
     @AppStorage(AppSettings.mathSizeKey, store: AppSettings.store) private var mathSize = AppSettings.defaultMathSize
     @AppStorage(AppSettings.defaultZoomKey, store: AppSettings.store) private var defaultZoom = 100.0
     @AppStorage(AppSettings.arrowKeysSkipOutputKey, store: AppSettings.store) private var arrowKeysSkipOutput = false
+    @AppStorage(AppSettings.notifyInBackgroundKey, store: AppSettings.store) private var notifyInBackground = true
     @State private var families: [String] = []
 
     var body: some View {
@@ -217,6 +221,11 @@ private struct WorksheetSettings: View {
             Section("Keyboard") {
                 Toggle("Arrow keys skip output", isOn: $arrowKeysSkipOutput)
                 Text("Up and Down go from input to input. Off, they stop on each result, message and error, as in wxMaxima; Return goes into a result and Escape back out.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+            Section("Evaluation") {
+                Toggle("Notify while another app is in front", isOn: $notifyInBackground)
+                Text("When Maxima asks a question, stops at an error, or finishes.")
                     .font(.footnote).foregroundStyle(.secondary)
             }
             Section("New worksheets") {
