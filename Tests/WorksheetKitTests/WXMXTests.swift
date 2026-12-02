@@ -310,3 +310,17 @@ struct WXMXResavedByWxMaximaTests {
         #expect(again == theirs.worksheet)
     }
 }
+
+struct WXMXTimestampTests {
+    /// The zip's times are local time, as wxMaxima's (they were UTC until 2026-12-02).
+    @Test func entriesCarryLocalTime() throws {
+        let data = [UInt8](try WXMXWriter.write(.empty()))
+        let time = Int(data[10]) | Int(data[11]) << 8, day = Int(data[12]) | Int(data[13]) << 8
+        var parts = DateComponents()
+        (parts.month, parts.day) = (day >> 5 & 15, day & 31)
+        (parts.hour, parts.minute, parts.second) = (time >> 11, time >> 5 & 63, (time & 31) * 2)
+        parts.year = 1980 + (day >> 9)
+        let written = try #require(Calendar(identifier: .gregorian).date(from: parts))
+        #expect(abs(written.timeIntervalSinceNow) < 60)
+    }
+}

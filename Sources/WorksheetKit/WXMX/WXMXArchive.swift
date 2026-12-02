@@ -91,7 +91,9 @@ struct WXMXFiles {
     /// (wxMaxima: mimetype, format.txt, content.xml, then the images).
     static func write(_ files: [(name: String, data: Data)]) throws -> Data {
         let archive = try Archive(data: Data(), accessMode: .create)
-        let date = Date()
+        // Zip times are local time; ZIPFoundation 0.9.19 writes them as UTC.
+        let now = Date()
+        let date = now.addingTimeInterval(TimeInterval(TimeZone.current.secondsFromGMT(for: now)))
         for (name, data) in files {
             try archive.addEntry(with: name, type: .file, uncompressedSize: Int64(data.count),
                                  modificationDate: date, compressionMethod: .none) { position, size in
