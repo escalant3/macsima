@@ -370,6 +370,19 @@ public final class WorksheetController {
         focusedCell = id
     }
 
+    /// Cell › Insert Page Break: after the focused cell. A page break has
+    /// nothing to edit, so the cursor goes to the cell after it (wxMaxima's
+    /// goes below the break too); at the end, to a new code cell.
+    public func insertPageBreak() {
+        let cells = document.worksheet.cells
+        let at = focusedCell.flatMap { document.worksheet.index(of: $0) }.map { $0 + 1 } ?? cells.count
+        var new = [Cell(kind: .pageBreak)]
+        let next = cells[at...].first(where: \.hasEditor)?.id
+        if next == nil { new.append(Cell(kind: .code)) }
+        document.insertCells(new, at: at, undo: undoManager, name: String(localized: "Insert Page Break", comment: "Undo action name"))
+        focusedCell = next ?? new.last?.id
+    }
+
     /// Cell › Insert Image…: an image cell after the focused cell, its
     /// caption the file's name (as wxMaxima's).
     public func insertImage(from url: URL) {

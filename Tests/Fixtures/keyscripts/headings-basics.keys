@@ -1,0 +1,28 @@
+# Deeper headings, page breaks and Change Cell Type (wxMaxima's Ctrl+5, 6, 7).
+wait 3
+type a:1;
+key 5 cmd
+type Four
+key 6 cmd
+type Five
+key 7 cmd
+type Six
+dump .build/keyscripts/headings-1.json
+# At the end, a page break comes with a code cell to go on in.
+menu Insert Page Break
+type b:2;
+dump .build/keyscripts/headings-2.json
+# In between, the cursor goes to the cell after the break.
+click-bar 0
+key down
+key up
+key up
+key up
+key up
+key up
+menu Insert Page Break
+type New
+dump .build/keyscripts/headings-3.json
+menu Heading 6
+dump .build/keyscripts/headings-4.json
+quit

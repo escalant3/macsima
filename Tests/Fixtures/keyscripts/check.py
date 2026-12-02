@@ -97,6 +97,18 @@ elif script == "cells-basics":
     check(dump("cells", 7)["selectedCells"] == [0, 1], "Shift+Up at the start of a cell selects it and the one above")
     d8 = dump("cells", 8)
     check(d8["selectedCells"] == [] and d8["firstResponder"] == "CellTextView", "Down goes back to editing")
+elif script == "headings-basics":
+    kinds = lambda n: [c["kind"] for c in dump("headings", n)["cells"]]
+    focused = lambda n: [c for c in dump("headings", n)["cells"] if c["focused"]][0]
+    check(kinds(1) == ["code", "subsubsection", "heading5", "heading6"]
+          and [c["input"] for c in dump("headings", 1)["cells"]] == ["a:1;", "Four", "Five", "Six"],
+          f"Cmd+5, 6, 7 insert the deeper headings: {kinds(1)}")
+    check(kinds(2) == kinds(1) + ["pageBreak", "code"] and focused(2)["input"] == "b:2;",
+          f"a page break at the end comes with a code cell, in focus: {kinds(2)}")
+    check(kinds(3) == ["code", "pageBreak", "subsubsection", "heading5", "heading6", "pageBreak", "code"]
+          and focused(3)["kind"] == "subsubsection" and "New" in focused(3)["input"],
+          f"a page break in between: the cursor goes to the next cell: {kinds(3)} {focused(3)}")
+    check(focused(4)["kind"] == "heading6", f"Change Cell Type offers Heading 6: {focused(4)}")
 elif script == "plots-basics":
     c = dump("plots", 1)["cells"]
     d = dump("plots", 1)

@@ -30,6 +30,13 @@ struct WorksheetCommands: Commands {
                 .keyboardShortcut("3", modifiers: .command)
             Button("Insert Subsection Cell") { controller?.insertCell(.subsection) }
                 .keyboardShortcut("4", modifiers: .command)
+            Button("Insert Subsubsection Cell") { controller?.insertCell(.subsubsection) }
+                .keyboardShortcut("5", modifiers: .command)
+            Button("Insert Heading 5 Cell") { controller?.insertCell(.heading5) }
+                .keyboardShortcut("6", modifiers: .command)
+            Button("Insert Heading 6 Cell") { controller?.insertCell(.heading6) }
+                .keyboardShortcut("7", modifiers: .command)
+            Button("Insert Page Break") { controller?.insertPageBreak() }
             Button("Insert Image…") { controller?.chooseImage() }
             Divider()
             // wxMaxima's Ctrl+Space and Ctrl+Shift+Space. Esc completes too,
@@ -45,7 +52,7 @@ struct WorksheetCommands: Commands {
                 .keyboardShortcut("/", modifiers: .command)
                 .disabled(controller?.focusedCell == nil)
             Menu("Change Cell Type") {
-                ForEach([CellKind.code, .text, .title, .section, .subsection], id: \.self) { kind in
+                ForEach([CellKind.code, .text, .title, .section, .subsection, .subsubsection, .heading5, .heading6], id: \.self) { kind in
                     Button(kind.displayName) { controller?.setFocusedKind(kind) }
                 }
             }

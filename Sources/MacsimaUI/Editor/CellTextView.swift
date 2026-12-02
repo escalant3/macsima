@@ -835,7 +835,9 @@ struct CellEditor: NSViewRepresentable {
         case .title: return .systemFont(ofSize: text * 26 / 14, weight: .bold)
         case .section: return .systemFont(ofSize: text * 21 / 14, weight: .semibold)
         case .subsection: return .systemFont(ofSize: text * 17 / 14, weight: .semibold)
-        case .subsubsection, .heading5, .heading6: return .systemFont(ofSize: text * 15 / 14, weight: .semibold)
+        case .subsubsection: return .systemFont(ofSize: text * 16 / 14, weight: .semibold)
+        case .heading5: return .systemFont(ofSize: text * 15 / 14, weight: .semibold)
+        case .heading6: return .systemFont(ofSize: text, weight: .semibold)
         case .text, .image, .pageBreak, .raw: return .systemFont(ofSize: text)
         }
     }

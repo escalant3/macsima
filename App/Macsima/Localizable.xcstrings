@@ -1133,6 +1133,26 @@
         }
       }
     },
+    "Insert Heading 5 Cell" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insertar celda de encabezado 5"
+          }
+        }
+      }
+    },
+    "Insert Heading 6 Cell" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insertar celda de encabezado 6"
+          }
+        }
+      }
+    },
     "Insert Image" : {
       "comment" : "Undo action name",
       "localizations" : {
@@ -1154,6 +1174,17 @@
         }
       }
     },
+    "Insert Page Break" : {
+      "comment" : "Undo action name",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insertar salto de página"
+          }
+        }
+      }
+    },
     "Insert Section Cell" : {
       "localizations" : {
         "es" : {
@@ -1170,6 +1201,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Insertar celda de subsección"
+          }
+        }
+      }
+    },
+    "Insert Subsubsection Cell" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insertar celda de subsubsección"
           }
         }
       }

@@ -19,6 +19,18 @@ struct WorksheetDocumentTests {
         undo.endUndoGrouping()
     }
 
+    @Test func aPageBreakGoesAfterTheFocusedCell() {
+        let doc = WorksheetDocument(worksheet: Worksheet(cells: [Cell(kind: .code, input: "a;"), Cell(kind: .text, input: "x")]))
+        let controller = WorksheetController(document: doc)
+        controller.focusedCell = doc.worksheet.cells[0].id
+        controller.insertPageBreak()
+        #expect(doc.worksheet.cells.map(\.kind) == [.code, .pageBreak, .text])
+        #expect(controller.focusedCell == doc.worksheet.cells[2].id)
+        controller.insertPageBreak()
+        #expect(doc.worksheet.cells.map(\.kind) == [.code, .pageBreak, .text, .pageBreak, .code])
+        #expect(controller.focusedCell == doc.worksheet.cells[4].id)
+    }
+
     @Test func insertUndoRedo() {
         let doc = WorksheetDocument()
         let undo = makeUndo()

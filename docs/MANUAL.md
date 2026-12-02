@@ -37,9 +37,12 @@ Kinds of cell:
 | Title | The worksheet's title | ⌘2 |
 | Section | A section heading | ⌘3 |
 | Subsection | A subsection heading | ⌘4 |
+| Subsubsection | A subsubsection heading | ⌘5 |
+| Heading 5, Heading 6 | Two deeper heading levels | ⌘6, ⌘7 |
+| Page break | A dashed line | Cell › Insert Page Break |
 | Image | A picture with a caption | Cell › Insert Image… |
 
-The new cell goes after the cell you are in. Files from wxMaxima can also hold subsubsections, two deeper heading levels and page breaks (a dashed line); Macsima shows and keeps them.
+The new cell goes after the cell you are in. After a page break, the cursor goes to the cell below it.
 
 - **Change a cell's kind:** Cell › Change Cell Type.
 - **Delete the cell you are in:** ⌘⇧⌫ (Cell › Delete Cell).
@@ -306,6 +309,7 @@ Font changes show at once; the worksheet's zoom comes on top.
 | ⌘R | Evaluate all cells |
 | ⌘. | Interrupt |
 | ⌘0 ⌘1 ⌘2 ⌘3 ⌘4 | Insert a code, text, title, section or subsection cell |
+| ⌘5 ⌘6 ⌘7 | Insert a subsubsection, heading 5 or heading 6 cell |
 | ⌘⇧⌫ | Delete the cell |
 | ⌘⇧A | Select all cells |
 | Esc or ⌃Space | Complete the name |
