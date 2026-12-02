@@ -18,10 +18,13 @@ xcodebuild -project Macsima.xcodeproj -scheme Macsima -derivedDataPath .build/xc
 intermediates=.build/xcode-strings/Build/Intermediates.noindex/Macsima.build/Debug
 stringsdata=()
 for target in Macsima MacsimaUI MaximaKit WorksheetKit; do
-  stringsdata+=($intermediates/$target.build/Objects-normal/arm64/*.stringsdata(N))
+  # Newer Xcodes call a package target's folder MacsimaUI-t.build.
+  found=($intermediates/$target(|-t).build/Objects-normal/arm64/*.stringsdata(N))
+  # A target that is missing would have all its strings marked stale.
+  (( ${#found} )) || { echo "no .stringsdata found for $target under $intermediates" >&2; exit 1; }
+  stringsdata+=($found)
 done
 stringsdata=(${stringsdata:#*ExtractedAppShortcutsMetadata.stringsdata})
-(( ${#stringsdata} )) || { echo "no .stringsdata found under $intermediates" >&2; exit 1; }
 
 for catalog in App/Macsima/Localizable.xcstrings; do
   xcrun xcstringstool sync "$catalog" --stringsdata $stringsdata
