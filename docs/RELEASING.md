@@ -57,7 +57,7 @@ Set the version once, the same value as `MARKETING_VERSION`:
 
     version=0.3
 
-1. Bump `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `project.yml` (the build number must grow every
+1. Go through "Checks before this release" in `docs/RELEASES.md`. Then bump `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `project.yml` (the build number must grow every
    time; Sparkle compares it) and commit.
 2. Build, sign and verify:
 

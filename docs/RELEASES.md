@@ -19,6 +19,22 @@ wxMaxima stay in `docs/PARITY.md`.
   one asking a question is yellow; the statement Maxima works on is highlighted. While another app is in front, a
   notification says when Maxima asks a question, stops at an error or finishes (Settings › Worksheet).
 
+### Checks before this release
+
+By hand, on a build of `main`: the key scripts can't see or do these. Tick them off here; step 1 of "Each release"
+in `docs/RELEASING.md` waits for them.
+
+- [ ] **Notifications** (best with a Developer ID signed build; macOS may refuse an ad-hoc one). Run
+  `for k thru 10^8 do sin(0.5); asksign(x);` and switch to another app: macOS asks for permission the first time,
+  the Dock icon bounces, the banner shows, and a click on it opens the worksheet at its question. Also the notices
+  for an error and for a finished run, and none with the setting off (Settings › Worksheet). Then set the "Following
+  the evaluation" row in `docs/PARITY.md` to done.
+- [ ] **Looks**, in light and dark mode: the bars of waiting, running and asking cells, the running statement's
+  background, and the status bar while a question waits.
+- [ ] **Scrolling away** with the trackpad during Evaluate All stops the following; Follow Evaluation and Go to
+  Question in the status bar (clicked) pick it up again.
+- [ ] **UI tests** (`Tests/UITests/README.md`): not run since the evaluation is followed.
+
 ## 0.4.1 (2026-11-12)
 
 - **Subscripts** (done 2026-11-04). Names the glue prints as subscripts (`h_asc`, `v_0`, `f_x(y)`, `P_n(x)`,
