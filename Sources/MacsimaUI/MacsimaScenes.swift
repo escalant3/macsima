@@ -34,7 +34,7 @@ public struct MacsimaScenes: Scene {
 
     public var body: some Scene {
         DocumentGroup(newDocument: { WorksheetDocument(worksheet: Self.newWorksheet()) }) { file in
-            WorksheetWindow(document: file.document)
+            WorksheetWindow(document: file.document, fileURL: file.fileURL)
         }
         .defaultSize(width: 900, height: 980)
         .commands { WorksheetCommands() }

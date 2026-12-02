@@ -16,6 +16,8 @@ final class CompletionPopup: NSObject, NSTableViewDataSource, NSTableViewDelegat
     /// The worksheet's names, gathered when the list opened.
     let worksheet: CompletionIndex
     let templatesOnly: Bool
+    /// The list holds file names, inside a string.
+    let isFiles: Bool
     var onAccept: ((CompletionItem) -> Void)?
 
     private let panel: NSPanel
@@ -24,9 +26,10 @@ final class CompletionPopup: NSObject, NSTableViewDataSource, NSTableViewDelegat
     private var font: NSFont
     private static let maxRows = 10
 
-    init(worksheet: CompletionIndex, templatesOnly: Bool, font: NSFont) {
+    init(worksheet: CompletionIndex, templatesOnly: Bool, isFiles: Bool = false, font: NSFont) {
         self.worksheet = worksheet
         self.templatesOnly = templatesOnly
+        self.isFiles = isFiles
         self.font = font
         panel = CompletionPanel(contentRect: NSRect(x: 0, y: 0, width: 300, height: 100),
                                 styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
@@ -151,6 +154,9 @@ final class CompletionPopup: NSObject, NSTableViewDataSource, NSTableViewDelegat
         let mark: String? = switch item.source {
         case .worksheet: String(localized: "worksheet", comment: "Completion list: a name defined in this worksheet")
         case .symbol: String(localized: "symbol", comment: "Completion list: a name that types a math symbol, like inf for ∞")
+        case .package: String(localized: "package", comment: "Completion list: a file Maxima comes with, for load() or demo()")
+        case .file where item.name.hasSuffix("/"): String(localized: "folder", comment: "Completion list")
+        case .file: String(localized: "file", comment: "Completion list")
         case .maxima: nil
         }
         if let mark {

@@ -117,6 +117,20 @@ public final class WorksheetController {
     /// The statement each running cell is at.
     @ObservationIgnored private var currentStatement: [UUID: Int] = [:]
 
+    /// Where the worksheet is saved (WorksheetFolder.swift). Saving it
+    /// somewhere else moves Maxima's working directory along.
+    @ObservationIgnored var fileURL: URL? {
+        didSet { if fileURL != oldValue { sendFolder() } }
+    }
+    /// The file Maxima was told about; `nil` before it started.
+    @ObservationIgnored private var sentFileURL: URL??
+
+    private func sendFolder() {
+        guard let session, let sent = sentFileURL, sent != fileURL, let fileURL else { return }
+        sentFileURL = .some(fileURL)
+        Task { await session.setWorksheet(path: fileURL.path) }
+    }
+
     private var session: MaximaSession?
     private var sessionWatcher: Task<Void, Never>?
     /// The input label the next statement gets.
@@ -293,6 +307,7 @@ public final class WorksheetController {
         editor.onPasteCells = { [weak self] in self?.pasteCells(after: id) ?? false }
         editor.onLookUp = { [weak self] topic in self?.help.lookUp(topic) }
         editor.completionSymbols = { [weak self] word in self?.completionSymbols(skipping: word, in: id) ?? CompletionIndex() }
+        editor.completionFiles = { [weak self] in self?.fileCompletions($0) ?? [] }
         editor.onFormatsChange = { [weak self] formats in
             guard let self, self.document.worksheet[id]?.textFormats != formats else { return }
             self.document.worksheet.update(id) { $0.textFormats = formats }
@@ -647,7 +662,8 @@ public final class WorksheetController {
     /// Starts Maxima for this window.
     public func start() async {
         guard session == nil else { return }
-        let configuration = await AppSettings.configuration()
+        let configuration = inFolder(await AppSettings.configuration())
+        let startedWith = fileURL
         let session = makeSession(configuration)
         self.session = session
         nextLabel = 1
@@ -657,6 +673,8 @@ public final class WorksheetController {
         do {
             statusMessage = nil
             try await session.start()
+            sentFileURL = .some(startedWith)
+            sendFolder()
             if debugOnError { await session.setOption("debugmode", true) }
             await settingsStarted(with: configuration, in: session)
         } catch {
@@ -748,6 +766,8 @@ public final class WorksheetController {
             variables.received(MaximaVariables.parse(content))
         case .tag("macsima-variable-names", let content):
             variables.receivedNames(MaximaVariables.parseNames(content))
+        case .tag("variables", let content):
+            MaximaFiles.shared.ingest(variables: content)
         case .tag("wxxml-symbols", let content):
             MaximaSymbols.shared.ingestInBackground(content)
         case .interruptChannelReady, .tag, .output:
@@ -836,8 +856,12 @@ public final class WorksheetController {
             nextLabel = 1
             do {
                 // Today's settings: the paths, abort on error, the plot format.
-                let configuration = await AppSettings.configuration()
+                let configuration = inFolder(await AppSettings.configuration())
+                let startedWith = fileURL
+                sentFileURL = nil
                 try await session.restart(configuration: configuration)
+                sentFileURL = .some(startedWith)
+                sendFolder()
                 if debugOnError { await session.setOption("debugmode", true) }
                 await settingsStarted(with: configuration, in: session)
             } catch {

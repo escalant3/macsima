@@ -2955,6 +2955,17 @@
         }
       }
     },
+    "file" : {
+      "comment" : "Completion list",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "archivo"
+          }
+        }
+      }
+    },
     "folded cells (not shown, written back)" : {
       "comment" : "Completes “Kept …”",
       "localizations" : {
@@ -2962,6 +2973,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "celdas plegadas (no se muestran; se vuelven a guardar)"
+          }
+        }
+      }
+    },
+    "folder" : {
+      "comment" : "Completion list",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "carpeta"
           }
         }
       }
@@ -2989,6 +3011,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "sin valor"
+          }
+        }
+      }
+    },
+    "package" : {
+      "comment" : "Completion list: a file Maxima comes with, for load() or demo()",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "paquete"
           }
         }
       }

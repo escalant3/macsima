@@ -585,6 +585,14 @@ final class CellTextView: NSTextView {
     var completionSymbols: ((NSRange) -> CompletionIndex)?
     private var completion: CompletionPopup?
 
+    /// The files and packages that complete the name in a string.
+    var completionFiles: ((FileCompletion.Context) -> [CompletionItem])?
+
+    private var fileContext: FileCompletion.Context? {
+        highlightsSyntax && selectedRange().length == 0
+            ? FileCompletion.context(in: string, caret: selectedRange().location) : nil
+    }
+
     var isCompleting: Bool { completion != nil }
 
     /// NSTextView's own completion keys (Option+Esc, F5); Esc is caught in keyDown.
@@ -594,6 +602,7 @@ final class CellTextView: NSTextView {
     /// (Ctrl+Shift+Space). One entry is inserted at once, as in wxMaxima;
     /// several open the list.
     func showCompletions(templatesOnly: Bool) {
+        if !templatesOnly, let file = fileContext { return showFiles(file, insertsOnlyMatch: true) }
         let caret = selectedRange()
         guard highlightsSyntax, caret.length == 0,
               let word = MaximaCompletion.word(in: string, caret: caret.location) else { return NSSound.beep() }
@@ -609,9 +618,22 @@ final class CellTextView: NSTextView {
         present(items)
     }
 
+    private func showFiles(_ context: FileCompletion.Context, insertsOnlyMatch: Bool) {
+        let items = completionFiles?(context) ?? []
+        if items.isEmpty { return insertsOnlyMatch ? NSSound.beep() : () }
+        if insertsOnlyMatch, items.count == 1 { return accept(items[0]) }
+        let popup = CompletionPopup(worksheet: CompletionIndex(), templatesOnly: false, isFiles: true,
+                                    font: font ?? .monospacedSystemFont(ofSize: 14, weight: .regular))
+        popup.onAccept = { [weak self] item in self?.accept(item) }
+        completion = popup
+        present(items)
+    }
+
     private func present(_ items: [CompletionItem]) {
-        guard let completion, let window, let word = MaximaCompletion.word(in: string, caret: selectedRange().location),
-              let rect = caretRect(at: word.range.location) else { return closeCompletion() }
+        guard let completion, let window,
+              let start = completion.isFiles ? fileContext?.range.location
+                : MaximaCompletion.word(in: string, caret: selectedRange().location)?.range.location,
+              let rect = caretRect(at: start) else { return closeCompletion() }
         let screen = window.convertToScreen(convert(rect, to: nil))
         completion.show(items, at: screen, in: window)
     }
@@ -620,6 +642,11 @@ final class CellTextView: NSTextView {
     /// caret is no longer in a name or nothing matches.
     private func updateCompletion() {
         guard let completion else { return }
+        if completion.isFiles {
+            let items = fileContext.flatMap { completionFiles?($0) } ?? []
+            if items.isEmpty { closeCompletion() } else if items != completion.items { present(items) }
+            return
+        }
         let caret = selectedRange()
         guard caret.length == 0, let word = MaximaCompletion.word(in: string, caret: caret.location) else { return closeCompletion() }
         let items = MaximaCompletion.completions(of: word.prefix, maxima: MaximaSymbols.shared.completionIndex,
@@ -636,6 +663,7 @@ final class CellTextView: NSTextView {
     /// template's first placeholder is selected, ready to type over.
     private func accept(_ item: CompletionItem) {
         closeCompletion()
+        if item.source == .file || item.source == .package { return acceptFile(item) }
         guard let word = MaximaCompletion.word(in: string, caret: selectedRange().location) else { return }
         breakUndoCoalescing()
         replace(word.range, with: item.insertion)
@@ -648,6 +676,21 @@ final class CellTextView: NSTextView {
             setSelectedRange(NSRange(location: NSMaxRange(inserted), length: 0))
         }
         scrollRangeToVisible(selectedRange())
+    }
+
+    /// Replaces the name in the string. A file closes the string; a folder
+    /// goes on with what is in it.
+    private func acceptFile(_ item: CompletionItem) {
+        guard let context = fileContext else { return }
+        let isFolder = item.source == .file && item.name.hasSuffix("/")
+        breakUndoCoalescing()
+        replace(context.range, with: item.name + (isFolder || context.isClosed ? "" : "\""))
+        undoManager?.setActionName(String(localized: "Completion", comment: "Undo action name"))
+        breakUndoCoalescing()
+        let end = context.range.location + (item.name as NSString).length
+        setSelectedRange(NSRange(location: isFolder ? end : end + 1, length: 0))
+        scrollRangeToVisible(selectedRange())
+        if isFolder, let next = fileContext { showFiles(next, insertsOnlyMatch: false) }
     }
 
     /// While the list is open: Up and Down choose, Return or Tab accepts,

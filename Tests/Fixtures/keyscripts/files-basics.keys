@@ -14,7 +14,7 @@ export latex .build/keyscripts/files-1.tex
 export mac .build/keyscripts/files-1.mac
 # Maxima asks for the export itself (the glue's wxworksheettohtml).
 key 0 cmd
-type wxworksheettohtml(".build/keyscripts/files-2.html")$
+type wxworksheettohtml("{repo}/.build/keyscripts/files-2.html")$
 key return shift
 wait 3
 save-copy wxm .build/keyscripts/files-3.wxm

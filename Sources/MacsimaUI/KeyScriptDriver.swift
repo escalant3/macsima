@@ -13,7 +13,7 @@ import WorksheetKit
 /// made from CGEvents, as the keyboard makes them; XCUITest (Tests/UITests)
 /// covers real keystrokes. Launch with `-MacsimaKeyScript <file>`. Debug builds only.
 ///
-/// Lines: `type <text>`, `key <name> [cmd] [shift] [option] [control]` (names: return,
+/// Lines: `type <text>` (`{repo}` stands for the repository's path), `key <name> [cmd] [shift] [option] [control]` (names: return,
 /// delete, escape, tab, up, down, left, right, or one character), `menu <item title>`,
 /// `wait <seconds>`, `appearance dark|light|system`, `sheet <button>`, `procs <path>`, `find-replacement <text>`, `find-replace-all`, `resize <width> <height>`, `click-bar <cell> [shift]`, `scroll-to <cell>`, `toggle-fold <cell>`, `help <topic>`, `help-back`, `sidebar <tab>`, `watch <names>`, `watch-all`, `setting <key> <value>`, `export <kind> <path>`, `save-copy <type> <path>`, `open-copy <fixture> <path>`, `debug <command>`, `debug-on-error on|off`, `to-maxima`, `interrupt`, `unwatch <name>`, `contents-click <n>`, `insert-image <path>`, `copy-output <cell> <output> <kind>`, `pasteboard <path>`, `dump <path>` (cells as JSON), `shot <path>` (the key
 /// window), `shot-key <path>` (whatever window is key, such as Settings), `undo-state <tag>` (logs what Cmd+Z would do), `quit`
@@ -58,7 +58,8 @@ enum KeyScriptDriver {
         switch word {
         case "type":
             // Paced like typing, so SwiftUI can push each edit through the binding.
-            for ch in rest {
+            // `{repo}`: Maxima works in the worksheet's folder, not where run.sh was started.
+            for ch in rest.replacingOccurrences(of: "{repo}", with: FileManager.default.currentDirectoryPath) {
                 send(String(ch), ignoring: String(ch), keyCode: 0, flags: [])
                 try? await Task.sleep(for: .milliseconds(25))
             }

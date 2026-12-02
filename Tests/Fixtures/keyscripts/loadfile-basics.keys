@@ -1,0 +1,28 @@
+# File and package names complete inside strings, and a worksheet's folder is
+# Maxima's working directory: load("...") finds the file next to it.
+wait 3
+type macsima_v: 42$
+export mac .build/keyscripts/loadfile-mine.mac
+open-copy Tests/Fixtures/wxm/textcells.wxm .build/keyscripts/loadfile-sheet.wxm
+wait 4
+key 0 cmd
+# One match is inserted at once, the string closed.
+type load("loadfile-mi
+key escape
+dump .build/keyscripts/loadfile-1.json
+type )$ macsima_v;
+key return shift
+wait 2
+key 0 cmd
+# Maxima's own packages: several open the list; typing narrows it.
+type load("dr
+key escape
+dump .build/keyscripts/loadfile-2.json
+type aw
+dump .build/keyscripts/loadfile-3.json
+key return
+dump .build/keyscripts/loadfile-4.json
+# One undo step takes it back.
+key z cmd
+dump .build/keyscripts/loadfile-5.json
+quit

@@ -18,6 +18,10 @@ wxMaxima stay in `docs/PARITY.md`.
 - **What runs now** (done 2026-12-02). The bars of cells waiting to run are outlines, the running cell's is green and
   one asking a question is yellow; the statement Maxima works on is highlighted. While another app is in front, a
   notification says when Maxima asks a question, stops at an error or finishes (Settings › Worksheet).
+- **Completing file names** (done 2026-12-02). Inside a string, Esc completes file and package names: `load("dra`
+  offers Maxima's packages and the files in the worksheet's folder, `demo("` the demos, other strings any file.
+- **Working directory** (done 2026-12-02). Maxima works in the worksheet's folder, as with wxMaxima, so
+  `load("mine.mac")` finds a file next to the worksheet. An untitled worksheet works in the home folder.
 
 ### Checks before this release
 
@@ -33,6 +37,8 @@ in `docs/RELEASING.md` waits for them.
   background, and the status bar while a question waits.
 - [ ] **Scrolling away** with the trackpad during Evaluate All stops the following; Follow Evaluation and Go to
   Question in the status bar (clicked) pick it up again.
+- [ ] **File names** in a worksheet in Documents or Desktop: macOS may ask once for access to the folder at the first
+  Esc in a string. Save As to another folder moves the working directory: `load` finds a file there.
 - [ ] **UI tests** (`Tests/UITests/README.md`): not run since the evaluation is followed.
 
 ## 0.4.1 (2026-11-12)

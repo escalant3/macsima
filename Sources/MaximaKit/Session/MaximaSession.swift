@@ -515,6 +515,12 @@ public actor MaximaSession {
         query(":lisp-quiet (meval '((msetq) $\(name) \(value ? "t" : "nil")))\n")
     }
 
+    /// The worksheet was saved or moved: its folder becomes Maxima's working
+    /// directory, once Maxima is idle (see `GlueLisp.worksheetLines`).
+    public func setWorksheet(path: String) {
+        for line in GlueLisp.worksheetLines(path: path) { query(line) }
+    }
+
     /// The user's variables (Maxima's `values`), as `.tag("macsima-variable-names", ...)`.
     public func variableNames() {
         query(":lisp-quiet (macsima-variable-names)\n")

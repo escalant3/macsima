@@ -27,7 +27,7 @@ wait 2
 dump .build/keyscripts/modes-5.json
 debug-on-error off
 # A breakpoint in a function loaded from a file; Step Over and Continue.
-type batchload("Tests/Fixtures/scripts/debug-f.mac")$
+type batchload("{repo}/Tests/Fixtures/scripts/debug-f.mac")$
 key return shift
 wait 2
 type :break f 1

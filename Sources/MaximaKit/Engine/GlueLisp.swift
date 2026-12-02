@@ -85,6 +85,20 @@ public enum GlueLisp {
         ":lisp-quiet (setq *wx-cell-id* \(lispString(id)))\n"
     }
 
+    /// Tells Maxima which worksheet it works for, as wxMaxima's SetCWD does:
+    /// the folder becomes the working directory, so `load("mine.mac")` finds
+    /// a file next to the worksheet; `wxfilename` and `wxdirname` are set.
+    public static func worksheetLines(path: String) -> [String] {
+        // A line break would end the :lisp-quiet line.
+        guard !path.contains(where: \.isNewline) else { return [] }
+        let folder = (path as NSString).deletingLastPathComponent
+        return [
+            ":lisp-quiet (setf $wxfilename \(lispString(path)))\n",
+            ":lisp-quiet (setf $wxdirname \(lispString(folder)))\n",
+            ":lisp-quiet (wx-cd \(lispString(path)))\n",
+        ]
+    }
+
     /// A Lisp string literal.
     static func lispString(_ s: String) -> String {
         "\"" + s.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\""

@@ -13,6 +13,10 @@ public struct CompletionItem: Hashable, Sendable {
         case worksheet
         /// wxMaxima's Esc-sequences (`MathSymbols.completionNames`).
         case symbol
+        /// A file or folder (its name ends in `/`), inside a string (`FileCompletion`).
+        case file
+        /// One of Maxima's own packages or demos, inside a string.
+        case package
     }
 
     public var name: String

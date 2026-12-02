@@ -10,8 +10,12 @@ struct WorksheetWindow: View {
     @State private var controller: WorksheetController
     @Environment(\.undoManager) private var undoManager
 
-    init(document: WorksheetDocument) {
+    /// Where the worksheet is saved; nil while it is untitled.
+    private let fileURL: URL?
+
+    init(document: WorksheetDocument, fileURL: URL? = nil) {
         self.document = document
+        self.fileURL = fileURL
         _controller = State(initialValue: WorksheetController(document: document))
     }
 
@@ -104,7 +108,11 @@ struct WorksheetWindow: View {
         .environment(\.worksheetScale, controller.scale)
         .toolbar { WorksheetToolbar(controller: controller) }
         .environment(controller)
-        .task { await controller.start() }
+        .task {
+            controller.fileURL = fileURL
+            await controller.start()
+        }
+        .onChange(of: fileURL) { _, new in controller.fileURL = new }
         .focusedSceneValue(controller)
         .onAppear {
             controller.becameKey()

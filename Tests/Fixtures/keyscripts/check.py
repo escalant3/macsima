@@ -448,6 +448,18 @@ elif script == "running-basics":
     check(states(d2) == ["idle"] * 3 and not marked(d2, 0), f"after an interrupt the marks are gone: {states(d2)} {marked(d2, 0)!r}")
     check(states(d3) == ["idle", "asking", "idle"] and marked(d3, 1) == "asksign(zz);",
           f"a question marks its cell and statement: {states(d3)} {marked(d3, 1)!r}")
+elif script == "loadfile-basics":
+    d1, d2, d3, d4, d5 = (dump("loadfile", n) for n in range(1, 6))
+    def focused(d): return next(c["input"] for c in d["cells"] if c["focused"])
+    check(focused(d1) == 'load("loadfile-mine.mac"', f"the only match is inserted, the string closed: {focused(d1)}")
+    done = [c["outputs"] for c in d2["cells"] if c["input"].startswith('load("loadfile-mine.mac")')]
+    check(len(done) == 1 and any(o.endswith(" 42") for o in done[0]), f"Maxima loads the file next to the worksheet: {done}")
+    items = d2.get("completion", {}).get("items", [])
+    check("draw" in items and len(items) > 1 and all(i.lower().startswith("dr") for i in items), f"packages in the list: {items}")
+    narrowed = d3.get("completion", {}).get("items", [])
+    check(narrowed[:1] == ["draw"] and len(narrowed) <= len(items), f"typing narrows it: {narrowed}")
+    check(focused(d4) == 'load("draw"', f"Return inserts the package: {focused(d4)}")
+    check(focused(d5) == 'load("draw', f"one undo step takes it back: {focused(d5)}")
 elif script == "l10n-es":
     d1, d2 = dump("l10n", 1), dump("l10n", 2)
     bar = d1["menuBar"]
