@@ -7,6 +7,11 @@ options:
   deploymentTarget:
     macOS: "26.0"
   createIntermediateGroups: true
+  # Give the project its own Package.resolved (gitignored with it). Without one,
+  # Xcode adds Sparkle's pin to the package's tracked Package.resolved.
+  postGenCommand: |
+    lock=Macsima.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+    [ -f "$lock" ] || { mkdir -p "$(dirname "$lock")" && cp Package.resolved "$lock"; }
 packages:
   Macsima:
     path: .

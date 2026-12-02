@@ -33,7 +33,7 @@
 
 - **Release notes link.** `generate_appcast` linked 0.3's notes to `releases/latest/download/Macsima-0.3.md`, which is not a release asset (404) and would point at the wrong release once 0.4 is out. Releases now use `--embed-release-notes`; the broken link was removed from the local appcast that 0.4's will build on. The published 0.3 appcast still has it, which is harmless: Sparkle only shows notes for an update it offers.
 - **Screen Recording.** Key-script screenshots fail from a session without Screen Recording permission ("could not create image from window"); `scripts/site-screenshot.sh` runs in the owner's Terminal.
-- **`Package.resolved` churn.** Xcode builds add a Sparkle pin to the root `Package.resolved` and `swift build` removes it again. Don't commit that change.
+- **`Package.resolved` churn.** Xcode builds add a Sparkle pin to the root `Package.resolved` and `swift build` removes it again. Fixed later: Xcode only does this when the project has no `Package.resolved` of its own, so `project.yml`'s `postGenCommand` gives it one (inside the gitignored `Macsima.xcodeproj`).
 
 ## What differed from BOOTSTRAP.md (updated there)
 
