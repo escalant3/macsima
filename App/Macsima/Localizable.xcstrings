@@ -24,6 +24,26 @@
         }
       }
     },
+    "%@, dark" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, oscuro"
+          }
+        }
+      }
+    },
+    "%@, light" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, claro"
+          }
+        }
+      }
+    },
     "%@: type %@, then Esc" : {
       "comment" : "Symbols panel tooltip: a symbol's names and how completion types it",
       "localizations" : {
@@ -228,6 +248,16 @@
         }
       }
     },
+    "Appearance" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apariencia"
+          }
+        }
+      }
+    },
     "Arrow keys skip output" : {
       "localizations" : {
         "es" : {
@@ -363,6 +393,16 @@
         }
       }
     },
+    "Code colors" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colores del código"
+          }
+        }
+      }
+    },
     "Code font" : {
       "localizations" : {
         "es" : {
@@ -420,6 +460,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comentar o descomentar"
+          }
+        }
+      }
+    },
+    "Comments" : {
+      "comment" : "Code colour",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comentarios"
           }
         }
       }
@@ -564,6 +615,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cortar"
+          }
+        }
+      }
+    },
+    "Dark" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oscuro"
           }
         }
       }
@@ -892,6 +953,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seguir la evaluación"
+          }
+        }
+      }
+    },
+    "Follow System" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Según el sistema"
           }
         }
       }
@@ -1326,6 +1397,17 @@
         }
       }
     },
+    "Keywords" : {
+      "comment" : "Code colour: if, for, do",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palabras clave"
+          }
+        }
+      }
+    },
     "LaTeX…" : {
       "comment" : "File › Export menu item",
       "localizations" : {
@@ -1384,6 +1466,27 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salir de este nivel del depurador"
+          }
+        }
+      }
+    },
+    "Light" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claro"
+          }
+        }
+      }
+    },
+    "Lisp" : {
+      "comment" : "Code colour",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lisp"
           }
         }
       }
@@ -1753,6 +1856,17 @@
         }
       }
     },
+    "Maxima's names" : {
+      "comment" : "Code colour: integrate, sin, %pi",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombres de Maxima"
+          }
+        }
+      }
+    },
     "Might also indicate a missing multiplication sign (\"*\")." : {
       "localizations" : {
         "es" : {
@@ -1920,6 +2034,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notificar mientras otra app esté en primer plano"
+          }
+        }
+      }
+    },
+    "Numbers" : {
+      "comment" : "Code colour",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Números"
           }
         }
       }
@@ -2375,6 +2500,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tachado"
+          }
+        }
+      }
+    },
+    "Strings" : {
+      "comment" : "Code colour",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cadenas"
           }
         }
       }
@@ -2918,6 +3054,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usar selección para buscar"
+          }
+        }
+      }
+    },
+    "Use Standard Colors" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar los colores estándar"
           }
         }
       }

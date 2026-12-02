@@ -1,0 +1,15 @@
+# Settings > Appearance: code colours and light or dark, in the scripts' own store.
+wait 3
+type /* c */ 12;
+wait 1
+dump .build/keyscripts/colours-1.json
+setting CodeColor-comment-light #102030
+setting CodeColor-comment-dark #A0B0C0
+setting Appearance dark
+wait 1
+dump .build/keyscripts/colours-2.json
+shot .build/keyscripts/colours-2.png
+setting Appearance light
+wait 1
+dump .build/keyscripts/colours-3.json
+quit

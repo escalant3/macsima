@@ -97,6 +97,13 @@ elif script == "cells-basics":
     check(dump("cells", 7)["selectedCells"] == [0, 1], "Shift+Up at the start of a cell selects it and the one above")
     d8 = dump("cells", 8)
     check(d8["selectedCells"] == [] and d8["firstResponder"] == "CellTextView", "Down goes back to editing")
+elif script == "colours-basics":
+    d = lambda n: dump("colours", n)
+    colours = lambda n: d(n)["editor"]["colors"]
+    check("/* c */=systemGrayColor" in colours(1) and "12=systemBlueColor" in colours(1), f"the system's colours at first: {colours(1)}")
+    check(any("#102030 #A0B0C0" in c for c in colours(2)) and "12=systemBlueColor" in colours(2),
+          f"a chosen colour shows at once, the others stay: {colours(2)}")
+    check(d(2)["appearance"] == "dark" and d(3)["appearance"] == "light", "Appearance: dark, then light")
 elif script == "headings-basics":
     kinds = lambda n: [c["kind"] for c in dump("headings", n)["cells"]]
     focused = lambda n: [c for c in dump("headings", n)["cells"] if c["focused"]][0]

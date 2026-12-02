@@ -282,7 +282,7 @@ Maxima can export too: `wxworksheettohtml("notes.html")$` in a cell writes the p
 
 Zoom goes in 10% steps from 10% to 3200%. Math is drawn again at the new size, so it stays sharp. The zoom is saved in the file.
 
-Macsima follows macOS's light or dark appearance: the editor, its colours and the math all change.
+Macsima follows macOS's light or dark appearance, or the one chosen in Settings › Appearance: the editor, its colours and the math all change.
 
 ## Settings
 
@@ -299,7 +299,11 @@ Macsima › Settings (⌘,):
 - **Math size.** 16 by default.
 - **Zoom for new worksheets.**
 
-Font changes show at once; the worksheet's zoom comes on top.
+**Appearance**
+- **Appearance.** Light, Dark, or Follow System.
+- **Code colors.** For comments, strings, numbers, keywords, Maxima's names and Lisp, one for light and one for dark. Use Standard Colors goes back to the system's.
+
+Font and color changes show at once; the worksheet's zoom comes on top.
 
 ## Keyboard shortcuts
 

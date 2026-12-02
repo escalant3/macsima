@@ -25,6 +25,8 @@ wxMaxima stay in `docs/PARITY.md`.
 - **Commands on a result** (done 2026-12-02). The context menu of a math output works on the selected part, or all of
   it: To Float, Simplify, Factor and Expand run in a new cell below; Solve…, Substitute…, Integrate…, Differentiate…
   and the plots insert the command, ready to fill in. A name can be added to the Variables panel.
+- **Appearance settings** (done 2026-12-02). Settings › Appearance: light, dark or the system's look, and the colours of
+  comments, strings, numbers, keywords, Maxima's names and Lisp in code cells, for light and for dark.
 - **Deeper headings and page breaks** (done 2026-12-02). The Cell menu inserts subsubsections (⌘5), headings 5 and 6
   (⌘6, ⌘7) and page breaks, and Change Cell Type offers the deeper headings. Their font sizes now differ.
 - **Extending a math selection** (done 2026-12-02). Shift-click selects from what was selected to the pointer.
@@ -52,6 +54,8 @@ in `docs/RELEASING.md` waits for them.
 - [ ] **Commands on a result**: select part of an output with the mouse and use the context menu (the key script acts on
   whole outputs only).
 - [ ] **Settings › Maxima**: how the options field and Startup files look; Show in Finder opens `~/.maxima`.
+- [ ] **Settings › Appearance**: how the tab looks; pick a colour with the wells; Use Standard Colors; math and open
+  windows follow Light and Dark.
 - [ ] **Headings**: the sizes of subsubsection, heading 5 and heading 6 next to each other and to text.
 - [ ] **Shift-click in math**: click one term of a sum, Shift-click another; also across a broken line and in a matrix.
 - [ ] **UI tests** (`Tests/UITests/README.md`): not run since the evaluation is followed.

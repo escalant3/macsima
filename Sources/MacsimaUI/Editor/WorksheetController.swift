@@ -542,8 +542,16 @@ public final class WorksheetController {
     @ObservationIgnored private var appliedAbort: Bool?
     @ObservationIgnored private var appliedSVG: Bool?
 
-    /// Abort on error and the plot format reach the running Maxima at once.
+    @ObservationIgnored private var shownCodeColors = CodePalette.choices(in: AppSettings.store)
+
+    /// Code colours show at once; abort on error and the plot format reach
+    /// the running Maxima at once.
     func applySettings() {
+        let colors = CodePalette.choices(in: AppSettings.store)
+        if colors != shownCodeColors {
+            shownCodeColors = colors
+            forEachEditor { _, editor in editor.rehighlight() }
+        }
         guard let session else { return }
         let abort = AppSettings.abortOnError, svg = AppSettings.plotsAsSVG
         if appliedAbort != nil, appliedAbort != abort { Task { await session.setAbortOnError(abort) } }

@@ -76,18 +76,19 @@ final class MaximaSymbols {
 
 /// Colours a code cell's text. The colours are TextKit 2 rendering
 /// attributes: they never touch the text storage, so they never reach undo
-/// or the clipboard. System colours follow light and dark mode.
+/// or the clipboard. They follow light and dark mode (`CodeColor`).
 @MainActor
 enum SyntaxHighlighter {
-    static func color(for kind: MaximaToken.Kind, text: Substring, builtins: Set<String>) -> NSColor? {
+    static func color(for kind: MaximaToken.Kind, text: Substring, builtins: Set<String>,
+                      palette: CodePalette = .standard) -> NSColor? {
         switch kind {
-        case .comment: .systemGray
-        case .string: .systemRed
-        case .number: .systemBlue
-        case .keyword: .systemPurple
-        case .lispSymbol, .lispLine: .systemOrange
+        case .comment: palette[.comment]
+        case .string: palette[.string]
+        case .number: palette[.number]
+        case .keyword: palette[.keyword]
+        case .lispSymbol, .lispLine: palette[.lisp]
         case .terminator: .secondaryLabelColor
-        case .identifier: builtins.contains(String(text)) ? .systemTeal : nil
+        case .identifier: builtins.contains(String(text)) ? palette[.builtin] : nil
         case .bracket, .separator, .operator: nil
         }
     }
@@ -102,10 +103,11 @@ enum SyntaxHighlighter {
         let text = view.string
         let ns = text as NSString
         let builtins = MaximaSymbols.shared.names
+        let palette = CodePalette(store: AppSettings.store)
         let start = layout.documentRange.location
         for token in MaximaTokenizer.tokenize(text) {
             let piece = ns.substring(with: NSRange(location: token.range.lowerBound, length: token.range.count))
-            guard let color = color(for: token.kind, text: Substring(piece), builtins: builtins),
+            guard let color = color(for: token.kind, text: Substring(piece), builtins: builtins, palette: palette),
                   let from = content.location(start, offsetBy: token.range.lowerBound),
                   let to = content.location(from, offsetBy: token.range.count),
                   let range = NSTextRange(location: from, end: to) else { continue }

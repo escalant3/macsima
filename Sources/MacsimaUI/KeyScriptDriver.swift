@@ -422,7 +422,8 @@ enum KeyScriptDriver {
              } ?? NSNull()]
         }
         var info: [String: Any] = ["cells": cells, "state": controller.sessionState.rawValue,
-                                   "status": controller.statusMessage ?? "", "running": controller.running.count]
+                                   "status": controller.statusMessage ?? "", "running": controller.running.count,
+                                   "appearance": NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? "dark" : "light"]
         // Following the evaluation: the cells in view, the one asking, and the answer field.
         info["onScreen"] = controller.document.worksheet.cells.indices.filter { controller.isOnScreen(controller.document.worksheet.cells[$0].id) }
         info["asking"] = controller.asking.flatMap { controller.document.worksheet.index(of: $0) } ?? -1

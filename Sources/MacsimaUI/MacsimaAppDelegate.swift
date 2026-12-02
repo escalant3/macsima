@@ -19,6 +19,7 @@ public final class MacsimaAppDelegate: NSObject, NSApplicationDelegate {
 
     public func applicationDidFinishLaunching(_ notification: Notification) {
         OrphanGuard.install()
+        AppAppearance.follow()
     }
 
     public func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {

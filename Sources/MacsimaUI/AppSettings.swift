@@ -136,6 +136,7 @@ struct SettingsView: View {
         TabView {
             MaximaSettings().tabItem { Label("Maxima", systemImage: "function") }
             WorksheetSettings().tabItem { Label("Worksheet", systemImage: "doc.text") }
+            AppearanceSettings().tabItem { Label("Appearance", systemImage: "paintpalette") }
         }
         .frame(width: 520)
     }
