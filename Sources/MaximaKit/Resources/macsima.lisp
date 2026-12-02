@@ -72,6 +72,20 @@
                   (remove-if-not #'symbolp (cdr $values))))
   (finish-output))
 
+;; The names of ezunits' units, the user's own among them, once the package
+;; is loaded; nothing otherwise. known_units is a Maxima function, so the
+;; glue's (boundp '$known_units) never sees it (Maxima 5.50.0).
+(defun macsima-units ()
+  (format t "<macsima-units>")
+  (handler-case
+      (when (mget '$known_units 'mexpr)
+        (format t "~{<name>~a</name>~}"
+                (mapcar (lambda (symbol) (wxxml-fix-string (maybe-invert-string-case (subseq (symbol-name symbol) 1))))
+                        (remove-if-not #'symbolp (cdr (mfuncall '$known_units))))))
+    (error () nil))
+  (format t "</macsima-units>~%")
+  (finish-output))
+
 ;; Plots for a Retina screen: wxplot2d and friends draw with pngcairo at
 ;; twice $wxplot_size's pixels (fonts and lines twice as large too), and the
 ;; image is marked ppi="192" so it shows at the size a 96 ppi plot of

@@ -25,6 +25,8 @@ wxMaxima stay in `docs/PARITY.md`.
 - **Commands on a result** (done 2026-12-02). The context menu of a math output works on the selected part, or all of
   it: To Float, Simplify, Factor and Expand run in a new cell below; Solve…, Substitute…, Integrate…, Differentiate…
   and the plots insert the command, ready to fill in. A name can be added to the Variables panel.
+- **Extending a math selection** (done 2026-12-02). Shift-click selects from what was selected to the pointer.
+- **Completing units** (done 2026-12-02). With ezunits loaded, Esc after a backquote (``5 ` kilo``) completes units.
 - **`.wxmx` files** carry local times inside, not UTC (done 2026-12-02).
 
 ### Checks before this release
@@ -45,6 +47,7 @@ in `docs/RELEASING.md` waits for them.
   Esc in a string. Save As to another folder moves the working directory: `load` finds a file there.
 - [ ] **Commands on a result**: select part of an output with the mouse and use the context menu (the key script acts on
   whole outputs only).
+- [ ] **Shift-click in math**: click one term of a sum, Shift-click another; also across a broken line and in a matrix.
 - [ ] **UI tests** (`Tests/UITests/README.md`): not run since the evaluation is followed.
 
 ## 0.4.1 (2026-11-12)

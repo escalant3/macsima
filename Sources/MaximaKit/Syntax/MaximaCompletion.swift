@@ -105,6 +105,38 @@ public enum MaximaCompletion {
         return (range, ns.substring(with: NSRange(location: range.location, length: caret - range.location)))
     }
 
+    /// Whether the name at `start` is in an ezunits unit: a backquote before
+    /// it, with only units, numbers, `* / ^ .` and brackets between
+    /// (wxMaxima's test in Worksheet::Autocomplete, which knows no `^`).
+    public static func isInUnit(_ text: String, at start: Int) -> Bool {
+        let ns = text as NSString
+        var depth = 0
+        for token in MaximaTokenizer.tokenize(text).reversed() where token.range.upperBound <= start {
+            let piece = ns.substring(with: NSRange(location: token.range.lowerBound, length: token.range.count))
+            switch token.kind {
+            case .identifier, .number, .comment: continue
+            case .bracket where piece == ")": depth += 1
+            case .bracket where piece == "(": depth = max(depth - 1, 0)
+            case .operator:
+                // `(5 ` m)*x`: that unit ended with its bracket.
+                if piece.contains("`") { return depth == 0 && piece.hasSuffix("`") }
+                if !piece.allSatisfy({ "*/^.".contains($0) }) { return false }
+            default: return false
+            }
+        }
+        return false
+    }
+
+    /// The units that complete `prefix`, the exact one first; with the case
+    /// as typed (mK and MK differ), else ignoring it.
+    public static func units(of prefix: String, in units: [String]) -> [CompletionItem] {
+        guard !prefix.isEmpty else { return [] }
+        var found = units.filter { $0.hasPrefix(prefix) }
+        if found.isEmpty { found = units.filter { $0.lowercased().hasPrefix(prefix.lowercased()) } }
+        return Set(found).sorted { ($0 == prefix ? 0 : 1, $0) < ($1 == prefix ? 0 : 1, $1) }
+            .map { CompletionItem(name: $0, source: .maxima) }
+    }
+
     /// The names a code cell uses, and the functions it defines, as templates:
     /// `f(x, [l]) := ...` and `define(f(x), ...)` give `f(<x>, <[l]>)`.
     /// The way Maxima prints its own (`$print_function` in wxMathML.lisp).

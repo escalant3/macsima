@@ -139,3 +139,32 @@ struct CompletionTests {
         #expect(MaximaCompletion.nextPlaceholder(in: "f(<a>)", after: one, backwards: true) == one)
     }
 }
+
+struct UnitCompletionTests {
+    /// `|` is where the name starts.
+    func inUnit(_ text: String) -> Bool {
+        let at = (text as NSString).range(of: "|").location
+        return MaximaCompletion.isInUnit(text.replacingOccurrences(of: "|", with: "x"), at: at)
+    }
+
+    @Test func contexts() {
+        #expect(inUnit("5 ` |"))
+        #expect(inUnit("5`kg*m/|"))
+        #expect(inUnit("5 ` kg/(m*|"))
+        #expect(inUnit("5 ` (kg*m)/s^2 * |"))
+        #expect(inUnit("a `` |"))
+        #expect(!inUnit("x + |"))
+        #expect(!inUnit("5 ` m + |"))
+        #expect(!inUnit("(5 ` m)*|"))
+        #expect(!inUnit("5 ` m; |"))
+        #expect(!inUnit("f(5 ` m, |"))
+        #expect(!inUnit("\"`\" * |"))
+    }
+
+    @Test func matches() {
+        let units = ["kilogram", "kg", "mK", "MK", "m", "mm"]
+        #expect(MaximaCompletion.units(of: "m", in: units).map(\.name) == ["m", "mK", "mm"])
+        #expect(MaximaCompletion.units(of: "KILO", in: units).map(\.name) == ["kilogram"])
+        #expect(MaximaCompletion.units(of: "q", in: units).isEmpty)
+    }
+}

@@ -585,6 +585,9 @@ final class CellTextView: NSTextView {
     var completionSymbols: ((NSRange) -> CompletionIndex)?
     private var completion: CompletionPopup?
 
+    /// The units Maxima knows: none before the ezunits package is loaded.
+    var completionUnits: (() -> [String])?
+
     /// The files and packages that complete the name in a string.
     var completionFiles: ((FileCompletion.Context) -> [CompletionItem])?
 
@@ -613,8 +616,7 @@ final class CellTextView: NSTextView {
         guard highlightsSyntax, caret.length == 0,
               let word = MaximaCompletion.word(in: string, caret: caret.location) else { return NSSound.beep() }
         let sheet = completionSymbols?(word.range) ?? MaximaCompletion.symbols(in: string, skipping: word.range)
-        let items = MaximaCompletion.completions(of: word.prefix, maxima: MaximaSymbols.shared.completionIndex,
-                                                 worksheet: sheet, templatesOnly: templatesOnly)
+        let items = items(for: word, worksheet: sheet, templatesOnly: templatesOnly)
         guard !items.isEmpty else { return NSSound.beep() }
         if items.count == 1 { return accept(items[0]) }
         let popup = CompletionPopup(worksheet: sheet, templatesOnly: templatesOnly,
@@ -622,6 +624,19 @@ final class CellTextView: NSTextView {
         popup.onAccept = { [weak self] item in self?.accept(item) }
         completion = popup
         present(items)
+    }
+
+    /// After a backquote, ezunits' units once Maxima has them; any name when
+    /// no unit fits.
+    private func items(for word: (range: NSRange, prefix: String), worksheet: CompletionIndex,
+                       templatesOnly: Bool) -> [CompletionItem] {
+        if !templatesOnly, let known = completionUnits?(), !known.isEmpty,
+           MaximaCompletion.isInUnit(string, at: word.range.location) {
+            let units = MaximaCompletion.units(of: word.prefix, in: known)
+            if !units.isEmpty { return units }
+        }
+        return MaximaCompletion.completions(of: word.prefix, maxima: MaximaSymbols.shared.completionIndex,
+                                            worksheet: worksheet, templatesOnly: templatesOnly)
     }
 
     private func showFiles(_ context: FileCompletion.Context, insertsOnlyMatch: Bool) {
@@ -655,8 +670,7 @@ final class CellTextView: NSTextView {
         }
         let caret = selectedRange()
         guard caret.length == 0, let word = MaximaCompletion.word(in: string, caret: caret.location) else { return closeCompletion() }
-        let items = MaximaCompletion.completions(of: word.prefix, maxima: MaximaSymbols.shared.completionIndex,
-                                                 worksheet: completion.worksheet, templatesOnly: completion.templatesOnly)
+        let items = items(for: word, worksheet: completion.worksheet, templatesOnly: completion.templatesOnly)
         if items.isEmpty { closeCompletion() } else if items != completion.items { present(items) }
     }
 

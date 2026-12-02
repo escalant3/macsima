@@ -1,0 +1,22 @@
+# Completing ezunits' units after a backquote, once the package is loaded.
+wait 3
+type load("ezunits")$ declare_unit_conversion(wibble = 3*m)$
+key return shift
+wait 4
+key 0 cmd
+type 5 ` kilog
+key escape
+dump .build/keyscripts/units-1.json
+type /(wib
+key escape
+dump .build/keyscripts/units-2.json
+key return
+# Several open the list, only units in it; after a + any name is offered.
+type 5 ` mic
+key escape
+dump .build/keyscripts/units-3.json
+key escape
+type  + integ
+key escape
+dump .build/keyscripts/units-4.json
+quit

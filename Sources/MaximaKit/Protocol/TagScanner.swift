@@ -33,6 +33,7 @@ public struct TagScanner: Sendable {
         "variables", "wxxml-symbols", "suppressOutput", "statusbar", "wxxml-key",
         "wxxml-asciimath", "wxasync", "watch_variables_add", "html-manual-keywords",
         "worksheetexport", "macsima-help", "macsima-values", "macsima-variable-names",
+        "macsima-units",
     ]
 
     private static let openTags: [(name: String, bytes: [UInt8])] =

@@ -162,6 +162,10 @@ public final class WorksheetController {
         showsSidebar = true
     }
 
+    /// The names of ezunits' units, for completion; empty until it is loaded.
+    @ObservationIgnored private(set) var units: [String] = []
+    @ObservationIgnored private var unitsAreStale = false
+
     public init(document: WorksheetDocument) {
         self.document = document
         find.controller = self
@@ -307,6 +311,7 @@ public final class WorksheetController {
         editor.onPasteCells = { [weak self] in self?.pasteCells(after: id) ?? false }
         editor.onLookUp = { [weak self] topic in self?.help.lookUp(topic) }
         editor.completionSymbols = { [weak self] word in self?.completionSymbols(skipping: word, in: id) ?? CompletionIndex() }
+        editor.completionUnits = { [weak self] in self?.units ?? [] }
         editor.completionFiles = { [weak self] in self?.fileCompletions($0) ?? [] }
         editor.onFormatsChange = { [weak self] formats in
             guard let self, self.document.worksheet[id]?.textFormats != formats else { return }
@@ -646,6 +651,16 @@ public final class WorksheetController {
         return index
     }
 
+    /// Asks for ezunits' units after the package was loaded, and after every
+    /// evaluation in a worksheet that declares its own.
+    private func refreshUnits() {
+        guard let session, unitsAreStale || !units.isEmpty && document.worksheet.cells.contains(where: {
+            $0.kind == .code && $0.input.contains("declare_unit_conversion")
+        }) else { return }
+        unitsAreStale = false
+        Task { await session.units() }
+    }
+
     /// Cmd+/ in the focused code cell.
     public func toggleComment() {
         guard let id = focusedCell, document.worksheet[id]?.kind == .code else { return }
@@ -739,7 +754,10 @@ public final class WorksheetController {
         switch event {
         case .state(let state):
             // Back to idle after an evaluation, or started: the watched values may have changed.
-            if state == .idle, sessionState != .idle { variables.refresh() }
+            if state == .idle, sessionState != .idle {
+                variables.refresh()
+                refreshUnits()
+            }
             trackBusyTime(from: sessionState, to: state)
             sessionState = state
             if state == .lisp { inLispMode = true }
@@ -770,6 +788,10 @@ public final class WorksheetController {
             MaximaFiles.shared.ingest(variables: content)
         case .tag("wxxml-symbols", let content):
             MaximaSymbols.shared.ingestInBackground(content)
+            // The list holds every name there is: this one comes with ezunits.
+            if content.contains("<value>known_units</value>") { unitsAreStale = true }
+        case .tag("macsima-units", let content):
+            units = MaximaVariables.parseNames(content)
         case .interruptChannelReady, .tag, .output:
             break
         }
@@ -850,6 +872,8 @@ public final class WorksheetController {
 
     public func restart() {
         resetInputLabels()
+        units = []
+        unitsAreStale = false
         Task {
             guard let session else { await start(); return }
             statusMessage = nil

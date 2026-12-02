@@ -47,6 +47,21 @@ struct VariablesIntegrationTests {
         return nil
     }
 
+    @Test func unitsFromARealMaxima() async throws {
+        let session = MaximaSession()
+        var events = session.events.makeAsyncIterator()
+        try await session.start()
+        await session.units()
+        #expect(try #require(await reply("macsima-units", &events)) == "", "not before ezunits is loaded")
+        _ = await drain(try await session.evaluate(
+            cellID: "a", text: "load(\"ezunits\")$ declare_unit_conversion(wibble = 3*m)$"))
+        await session.units()
+        let units = MaximaVariables.parseNames(try #require(await reply("macsima-units", &events)))
+        #expect(units.count > 250)
+        #expect(["kg", "mK", "Wb", "wibble"].allSatisfy(units.contains))
+        await session.shutdown()
+    }
+
     @Test func valuesFromARealMaxima() async throws {
         let session = MaximaSession()
         var events = session.events.makeAsyncIterator()

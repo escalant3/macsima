@@ -308,6 +308,14 @@ elif script == "complete-basics":
     check(line(16).strip() == "inf, Ω, k:αΩθ" and c(16) is None, f"Ctrl+G a, Ctrl+G Shift+W, Ctrl+G q: {line(16)!r}")
     check(line(17).strip() == "inf, Ω, k:αΩθ1b" and c(17) is None, f"Ctrl+G 1 types 1; Ctrl+G Esc cancels: {line(17)!r}")
     check(line(18).strip() == "inf, Ω, k:αΩθ1b∞", f"the Symbols panel types at the caret: {line(18)!r}")
+elif script == "units-basics":
+    c = lambda n: dump("units", n).get("completion")
+    line = lambda n: [x["input"] for x in dump("units", n)["cells"] if x["focused"]][0].split("\n")[-1]
+    check(line(1).replace(" ", "").startswith("5`kilogram") and c(1) is None, f"kilog, Esc types the unit: {line(1)!r}")
+    check("/(wibble" in line(2), f"a declared unit completes too: {line(2)!r}")
+    check(c(3) is not None and len(c(3)["items"]) > 20 and all(i.startswith("micro") or i == "micron" for i in c(3)["items"]),
+          f"mic, Esc lists the units: {c(3) and c(3)['items'][:5]}")
+    check(c(4) is not None and "integrate(<expr>, <x>)" in c(4)["items"], f"after +, any name: {c(4) and c(4)['items'][:3]}")
 elif script == "help-basics":
     h = lambda n: dump("help", n)["help"]
     check(h(1)["visible"] and h(1)["topic"] == "integrate" and h(1)["entries"] == ["integrate"],

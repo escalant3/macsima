@@ -526,6 +526,12 @@ public actor MaximaSession {
         query(":lisp-quiet (macsima-variable-names)\n")
     }
 
+    /// The names of ezunits' units, as `.tag("macsima-units", ...)` (parsed
+    /// by `MaximaVariables.parseNames`); none when the package isn't loaded.
+    public func units() {
+        query(":lisp-quiet (macsima-units)\n")
+    }
+
     private func query(_ line: String) {
         queries.append(line)
         sendQueries()

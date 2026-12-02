@@ -43,7 +43,7 @@ public enum MaximaVariables {
         }
     }
 
-    /// The content of a `<macsima-variable-names>` tag.
+    /// The content of a `<macsima-variable-names>` or `<macsima-units>` tag.
     public static func parseNames(_ content: String) -> [String] {
         content.matches(of: /<name>(.*?)<\/name>/).map { MaximaHelp.unescape(String($0.1)) }
     }
