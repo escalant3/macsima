@@ -41,6 +41,30 @@ dump .build/keyscripts/help-5.json
 help nosuchtopic
 wait 2
 dump .build/keyscripts/help-6.json
+# Find in Manual Page, next and round the end, then Cmd+F in the panel; Esc.
+help plot3d
+wait 2
+key f cmd shift
+type elevation
+wait 1
+dump .build/keyscripts/help-8.json
+shot .build/keyscripts/help-8.png
+key g cmd
+wait 1
+dump .build/keyscripts/help-9.json
+shot .build/keyscripts/help-9.png
+key f cmd
+type azimuth
+wait 1
+dump .build/keyscripts/help-10.json
+key escape
+wait 1
+dump .build/keyscripts/help-11.json
+# Back in the worksheet, Cmd+F is the worksheet's.
+key f cmd
+wait 1
+dump .build/keyscripts/help-12.json
+key escape
 # While Maxima waits for an answer, a lookup waits too.
 key 0 cmd
 type asksign(y);

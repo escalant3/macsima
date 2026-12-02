@@ -132,6 +132,7 @@ public final class WorksheetController {
             return true
         }
         help.onShow = { [weak self] in self?.showSidebar(.manual) }
+        help.find.onClose = { [weak self] in self?.requestFocus() }
         variables.load(document.worksheet.watchedVariables)
         variables.onChange = { [weak self] names in
             guard let self, self.document.worksheet.watchedVariables != names else { return }
@@ -419,6 +420,27 @@ public final class WorksheetController {
         guard zoom != document.worksheet.zoom else { return }
         document.worksheet.zoom = zoom
         markEdited()
+    }
+
+    /// Cmd+F: the manual's page while the focus is in its panel, else the worksheet.
+    func showFind() {
+        if help.find.hasFocus, help.find.focus() { return }
+        find.show(replace: false)
+    }
+
+    /// Cmd+G and Shift+Cmd+G, where the focus is.
+    func findStep(forward: Bool) {
+        if help.find.hasFocus { forward ? help.find.next() : help.find.previous() }
+        else { forward ? find.next() : find.previous() }
+    }
+
+    /// Edit › Find in Manual Page (Shift+Cmd+F): shows the panel, with the
+    /// focus in its find field when there is a page to search.
+    func findInManual() {
+        showSidebar(.manual)
+        // As FindController.show: the field has to exist before the next key.
+        window?.contentView?.layoutSubtreeIfNeeded()
+        if !help.find.focus() { DispatchQueue.main.async { [weak self] in self?.help.find.focus() } }
     }
 
     /// Help › Look Up in Maxima Manual (F1): the name at the caret of the

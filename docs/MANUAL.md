@@ -228,6 +228,7 @@ The sidebar on the right has four panels. ⌘⌥0 shows or hides it. View › Co
 - **F1** looks up the name or operator at the caret, or the selected text. Right-click in a code cell for Look Up "…" in Maxima Manual.
 - **Matches:** every entry with that name is shown (`diff` has three), with its section.
 - **Links:** names the manual mentions are links. Related topics are listed at the end.
+- **Find on this page:** ⌘⇧F goes to the find field under the search field (⌘F does too while the focus is in the panel). Matches are highlighted as you type, in the text and the examples, whatever the case. Return or ⌘G goes to the next match, ⌘⇧G to the previous one, and Esc clears the field and returns to the worksheet.
 - **Moving around:** Back returns to the previous topic, and the search field looks up any topic.
 - **While Maxima works:** lookups wait until Maxima is idle.
 
@@ -315,6 +316,7 @@ Font changes show at once; the worksheet's zoom comes on top.
 | ⌘' and ⌘⇧" | Go to the next and previous error |
 | ⌘⌥[ and ⌘⌥] | Fold all, unfold all |
 | ⌘F, ⌘⌥F | Find, Find and Replace |
+| ⌘⇧F | Find on the manual's page |
 | ⌘G, ⌘⇧G, ⌘E | Next, previous match; find the selection |
 | F1 | Look up the name at the caret in Maxima's manual |
 | ⌘⌥0 | Show or hide the sidebar |

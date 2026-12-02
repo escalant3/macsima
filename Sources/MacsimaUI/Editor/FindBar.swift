@@ -57,15 +57,28 @@ struct FindBar: View {
     }
 }
 
+/// What a find field edits and tells.
+@MainActor
+protocol FindFieldOwner: AnyObject {
+    var query: String { get set }
+    /// The field, while it is on screen.
+    var field: NSTextField? { get set }
+    func next()
+    func close()
+}
+
 /// The query field: an NSTextField, so Cmd+F can make it first responder at
 /// once (FindController.show) and no keystroke typed right after Cmd+F goes
 /// to the cell instead. Return finds the next match, Esc closes the bar.
+/// The manual panel's find field is one too.
 struct FindField: NSViewRepresentable {
-    let find: FindController
+    let find: any FindFieldOwner
+    var placeholder = String(localized: "Find", comment: "Find bar placeholder")
+    var identifier = "find-query"
 
     func makeNSView(context: Context) -> NSTextField {
         let field = NSTextField()
-        field.placeholderString = String(localized: "Find", comment: "Find bar placeholder")
+        field.placeholderString = placeholder
         field.bezelStyle = .roundedBezel
         field.controlSize = .small
         field.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
@@ -73,7 +86,7 @@ struct FindField: NSViewRepresentable {
         field.cell?.isScrollable = true
         field.delegate = context.coordinator
         field.stringValue = find.query
-        field.setAccessibilityIdentifier("find-query")
+        field.setAccessibilityIdentifier(identifier)
         find.field = field
         return field
     }
@@ -88,8 +101,8 @@ struct FindField: NSViewRepresentable {
 
     @MainActor
     final class Coordinator: NSObject, NSTextFieldDelegate {
-        var find: FindController
-        init(find: FindController) { self.find = find }
+        var find: any FindFieldOwner
+        init(find: any FindFieldOwner) { self.find = find }
 
         func controlTextDidChange(_ notification: Notification) {
             guard let field = notification.object as? NSTextField else { return }

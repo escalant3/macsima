@@ -752,6 +752,27 @@
         }
       }
     },
+    "Find in Manual Page" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar en la página del manual"
+          }
+        }
+      }
+    },
+    "Find on this page" : {
+      "comment" : "Manual panel: placeholder of the find field",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar en esta página"
+          }
+        }
+      }
+    },
     "Find…" : {
       "localizations" : {
         "es" : {

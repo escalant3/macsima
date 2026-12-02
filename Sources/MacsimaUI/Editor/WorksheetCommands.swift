@@ -94,14 +94,16 @@ struct WorksheetCommands: Commands {
         }
         // Replaces the Edit menu's text-view Find items, which search one cell.
         CommandGroup(replacing: .textEditing) {
-            Button("Find…") { controller?.find.show(replace: false) }
+            Button("Find…") { controller?.showFind() }
                 .keyboardShortcut("f", modifiers: .command)
             Button("Find and Replace…") { controller?.find.show(replace: true) }
                 .keyboardShortcut("f", modifiers: [.command, .option])
-            Button("Find Next") { controller?.find.next() }
+            Button("Find Next") { controller?.findStep(forward: true) }
                 .keyboardShortcut("g", modifiers: .command)
-            Button("Find Previous") { controller?.find.previous() }
+            Button("Find Previous") { controller?.findStep(forward: false) }
                 .keyboardShortcut("g", modifiers: [.command, .shift])
+            Button("Find in Manual Page") { controller?.findInManual() }
+                .keyboardShortcut("f", modifiers: [.command, .shift])
             Button("Use Selection for Find") { controller?.find.useSelection() }
                 .keyboardShortcut("e", modifiers: .command)
         }

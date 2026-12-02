@@ -319,6 +319,12 @@ elif script == "help-basics":
     check(h(6)["entries"] == [] and h(6)["error"] is None, f"no entry for nosuchtopic: {h(6)}")
     check(h(7)["pending"] == "expand" and dump("help", 7)["state"] == "question",
           f"while asksign waits, the lookup waits: {h(7)}")
+    f = lambda n: h(n)["find"]
+    check(f(8) == {"query": "elevation", "status": "1 of 2", "focus": True}, f"Shift+Cmd+F finds elevation in plot3d's page: {f(8)}")
+    check(f(9)["status"] == "2 of 2", f"Cmd+G goes to the next match on the page: {f(9)}")
+    check(f(10)["query"] == "azimuth" and f(10)["focus"], f"Cmd+F in the panel selects the query to replace it: {f(10)}")
+    check(f(11) == {"query": "", "status": "", "focus": False}, f"Esc clears it and leaves the panel: {f(11)}")
+    check(not f(12)["focus"] and f(12)["query"] == "", f"then Cmd+F is the worksheet's: {f(12)}")
 elif script == "panels-basics":
     w = lambda n: {v["name"]: v for v in dump("panels", n)["watch"]}
     check(dump("panels", 1)["sidebar"] == "variables", "the variables panel is open")

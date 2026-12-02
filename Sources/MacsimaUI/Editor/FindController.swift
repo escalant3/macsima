@@ -9,7 +9,7 @@ import WorksheetKit
 /// they are undone like typing.
 @MainActor
 @Observable
-public final class FindController {
+public final class FindController: FindFieldOwner {
     public var isVisible = false
     public var showsReplace = false
     public var query = "" { didSet { if query != oldValue { search(fromCaret: true) } } }
@@ -26,11 +26,13 @@ public final class FindController {
     init() {}
 
     /// "3 of 12", "No matches", or nothing for an empty query.
-    public var status: String {
+    public var status: String { Self.status(query: query, current: current, count: matches.count) }
+
+    static func status(query: String, current: Int?, count: Int) -> String {
         if query.isEmpty { return "" }
-        if matches.isEmpty { return String(localized: "No matches") }
-        return current.map { String(localized: "\($0 + 1) of \(matches.count)", comment: "Find bar: match 3 of 12") }
-            ?? String(localized: "\(matches.count) found", comment: "Find bar: number of matches")
+        if count == 0 { return String(localized: "No matches") }
+        return current.map { String(localized: "\($0 + 1) of \(count)", comment: "Find bar: match 3 of 12") }
+            ?? String(localized: "\(count) found", comment: "Find bar: number of matches")
     }
 
     // MARK: - Actions

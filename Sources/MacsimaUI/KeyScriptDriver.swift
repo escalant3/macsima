@@ -443,7 +443,8 @@ enum KeyScriptDriver {
         let help = controller.help
         info["help"] = ["visible": controller.showsSidebar && controller.sidebarTab == .manual, "pending": help.pending ?? NSNull(), "topic": help.page?.topic ?? NSNull(),
                         "entries": help.page?.entries.map(\.name) ?? [], "related": help.page?.related.count ?? 0,
-                        "error": help.page?.error ?? NSNull(), "history": help.history] as [String: Any]
+                        "error": help.page?.error ?? NSNull(), "history": help.history,
+                        "find": ["query": help.find.query, "status": help.find.status, "focus": help.find.hasFocus] as [String: Any]] as [String: Any]
         info["debugger"] = ["level": controller.debugLevel ?? -1, "debugOnError": controller.debugOnError,
                             "location": controller.debugLocation.map { "\(URL(filePath: $0.path).lastPathComponent):\($0.line)" } ?? "",
                             "source": controller.debugLocation?.source ?? "", "lisp": controller.inLispMode] as [String: Any]

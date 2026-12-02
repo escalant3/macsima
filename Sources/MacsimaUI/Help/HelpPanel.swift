@@ -10,7 +10,9 @@ import SwiftUI
 public final class HelpModel {
     /// The search field.
     public var query = ""
-    public private(set) var page: HelpPage?
+    public private(set) var page: HelpPage? { didSet { find.show(page) } }
+    /// Find on this page.
+    public let find = HelpFind()
     /// The topic asked for and not answered yet.
     public private(set) var pending: String?
     /// Earlier topics, for Back.
@@ -68,14 +70,30 @@ struct HelpPanel: View {
                     .accessibilityIdentifier("help-search")
             }
             .padding(10)
-            Divider()
-            ScrollView {
-                content
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(12)
+            if help.pending == nil, help.page?.entries.isEmpty == false {
+                HelpFindBar(find: help.find)
+                    .padding(.horizontal, 10)
+                    .padding(.bottom, 10)
             }
-            .id(help.page?.topic)
+            Divider()
+            ScrollViewReader { proxy in
+                ScrollView {
+                    content
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(12)
+                }
+                .id(help.page?.topic)
+                .onChange(of: help.find.reveals) {
+                    guard let match = help.find.currentMatch else { return }
+                    let place = help.find.place(of: match)
+                    // A long example may be taller than the panel: the match's
+                    // own line goes into view, not the middle of the block.
+                    let anchor = place.lines > 12 ? UnitPoint(x: 0, y: place.fraction) : .center
+                    proxy.scrollTo(HelpEntryView.id(entry: match.entry, block: match.block), anchor: anchor)
+                }
+            }
         }
+        .background(HelpArea(find: help.find))
         .environment(\.openURL, OpenURLAction { url in
             guard url.scheme == "macsima-help" else { return .systemAction }
             help.lookUp(url.absoluteString.dropFirst("macsima-help:".count).removingPercentEncoding ?? "")
@@ -99,12 +117,12 @@ struct HelpPanel: View {
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("help-none")
                 }
-                ForEach(Array(page.entries.enumerated()), id: \.offset) { _, entry in
+                ForEach(Array(page.entries.enumerated()), id: \.offset) { e, entry in
                     VStack(alignment: .leading, spacing: 6) {
                         Text(entry.section)
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                        HelpEntryView(blocks: MaximaHelp.blocks(entry.text), topic: page.topic)
+                        HelpEntryView(find: help.find, entry: e)
                             .accessibilityIdentifier("help-entry")
                     }
                 }
@@ -162,42 +180,66 @@ struct HelpPanel: View {
 /// One manual entry: the heading and call forms, prose that wraps to the
 /// panel, examples as they are printed.
 struct HelpEntryView: View {
-    let blocks: [HelpBlock]
-    let topic: String
+    let find: HelpFind
+    let entry: Int
+
+    static func id(entry: Int, block: Int) -> String { "help-\(entry)-\(block)" }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
-                view(for: block)
+            ForEach(Array(find.pieces[entry].enumerated()), id: \.offset) { b, piece in
+                view(for: piece.block, text: find.marked(entry: entry, block: b), index: b)
+                    .id(Self.id(entry: entry, block: b))
             }
         }
         .textSelection(.enabled)
     }
 
-    @ViewBuilder private func view(for block: HelpBlock) -> some View {
+    @ViewBuilder private func view(for block: HelpBlock, text: AttributedString, index: Int) -> some View {
         switch block {
-        case .heading(let text):
+        case .heading:
             Text(text).font(.headline)
-        case .signature(let text):
+        case .signature:
             Text(text)
                 .font(.system(.body, design: .monospaced))
                 .padding(.leading, 12)
                 .padding(.top, -4)
-        case .prose(let text, let level, let bullet):
+        case .prose(_, let level, let bullet):
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 if bullet { Text("•") }
-                Text(HelpPanel.linked(text, topic: topic))
+                Text(text)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.leading, CGFloat(level) * 14)
-        case .code(let text):
-            ScrollView(.horizontal, showsIndicators: false) {
-                Text(text)
-                    .font(.system(size: 12, design: .monospaced))
-                    .fixedSize()
-                    .padding(8)
-            }
-            .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 6))
+        case .code:
+            HelpCodeView(find: find, text: text, entry: entry, block: index)
+        }
+    }
+}
+
+/// An example, its lines kept; Find scrolls it sideways to a match.
+struct HelpCodeView: View {
+    let find: HelpFind
+    let text: AttributedString
+    let entry: Int
+    let block: Int
+    @State private var position = ScrollPosition(edge: .leading)
+
+    private static let columnWidth = ("0" as NSString)
+        .size(withAttributes: [.font: NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)]).width
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            Text(text)
+                .font(.system(size: 12, design: .monospaced))
+                .fixedSize()
+                .padding(8)
+        }
+        .scrollPosition($position)
+        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 6))
+        .onChange(of: find.reveals) {
+            guard let match = find.currentMatch, match.entry == entry, match.block == block else { return }
+            position.scrollTo(x: max(0, CGFloat(find.place(of: match).column) * Self.columnWidth - 120))
         }
     }
 }
