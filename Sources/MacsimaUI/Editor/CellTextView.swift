@@ -116,6 +116,11 @@ final class CellTextView: NSTextView {
         didSet { if errorMarks != oldValue { updateBracketMatch() } }
     }
 
+    /// The statement Maxima is working on, shown while the text is unchanged.
+    var runningStatement: RunningStatement? {
+        didSet { if runningStatement != oldValue { updateBracketMatch() } }
+    }
+
     /// Find's matches in this cell, shown with a background.
     var findMarks: [NSRange] = [] {
         didSet { if findMarks != oldValue { updateBracketMatch() } }
@@ -135,6 +140,10 @@ final class CellTextView: NSTextView {
         guard let layout = textLayoutManager else { return }
         layout.removeRenderingAttribute(.backgroundColor, for: layout.documentRange)
         let length = (string as NSString).length
+        // First, so the error marks win where both apply, as in wxMaxima.
+        if let running = runningStatement, running.text == string, let range = textRange(running.range) {
+            layout.addRenderingAttribute(.backgroundColor, value: Self.runningStatementColor, for: range)
+        }
         if let marks = errorMarks, marks.text == string {
             for (ranges, color) in [(marks.statements, Self.errorStatementColor), (marks.spots, Self.errorSpotColor)] {
                 for mark in ranges where NSMaxRange(mark) <= length {
@@ -179,6 +188,13 @@ final class CellTextView: NSTextView {
         appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             ? NSColor(srgbRed: 140 / 255, green: 40 / 255, blue: 40 / 255, alpha: 1)
             : NSColor(srgbRed: 1, green: 170 / 255, blue: 170 / 255, alpha: 1)
+    }
+
+    /// wxMaxima's TS_EVALUATING_STATEMENT (Styles.cpp).
+    static let runningStatementColor = NSColor(name: "MacsimaRunningStatement") { appearance in
+        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            ? NSColor(srgbRed: 70 / 255, green: 62 / 255, blue: 25 / 255, alpha: 1)
+            : NSColor(srgbRed: 1, green: 246 / 255, blue: 200 / 255, alpha: 1)
     }
 
     static let findColor = NSColor(name: "MacsimaFindMatch") { appearance in

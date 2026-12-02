@@ -82,4 +82,27 @@ struct EvaluationFollowingTests {
         #expect(controller.isVisible(ids[2]))
         #expect(controller.evaluationScroll?.cell == ids[2])
     }
+
+    /// The notices one run of `outcomes` posts, the app in the background or not.
+    private func notices(_ outcomes: [CellOutcome], background: Bool = true, asks: Bool = false) -> [EvaluationNotice] {
+        var posted: [EvaluationNotice] = []
+        controller.notify = { notice, _ in posted.append(notice) }
+        controller.isInBackground = { background }
+        controller.beginFollowing(runningCells: true)
+        if asks { controller.receive(.question(question), for: ids[0]) }
+        for outcome in outcomes { controller.receive(.finished(outcome), for: ids[0]) }
+        return posted
+    }
+
+    @Test func noticesOnlyInTheBackground() {
+        #expect(notices([.completed]) == [.finished])
+        #expect(notices([.completed], asks: true) == [.question, .finished])
+        #expect(notices([.failed(.maxima)]) == [.failed])
+        // The next run starts afresh.
+        #expect(notices([.completed]) == [.finished])
+        #expect(notices([.completed], background: false, asks: true).isEmpty)
+        // The user stopped it.
+        #expect(notices([.interrupted]).isEmpty)
+        #expect(notices([.sessionDied("restarted")]).isEmpty)
+    }
 }

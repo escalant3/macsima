@@ -1,0 +1,19 @@
+# What runs now: the running cell's bar and statement, and the cells waiting.
+wait 3
+type 1; for k thru 10^9 do sin(0.5); 2;
+key 0 cmd
+type asksign(zz);
+key 0 cmd
+type 4;
+key r cmd
+wait 2
+dump .build/keyscripts/running-1.json
+key . cmd
+wait 2
+dump .build/keyscripts/running-2.json
+scroll-to 1
+wait 1
+key return shift
+wait 2
+dump .build/keyscripts/running-3.json
+quit

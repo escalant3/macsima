@@ -651,6 +651,16 @@
         }
       }
     },
+    "Evaluation" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evaluación"
+          }
+        }
+      }
+    },
     "Expand" : {
       "localizations" : {
         "es" : {
@@ -1564,6 +1574,17 @@
         }
       }
     },
+    "Maxima stopped in the debugger." : {
+      "comment" : "Notification",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maxima se detuvo en el depurador."
+          }
+        }
+      }
+    },
     "Maxima stopped: %@" : {
       "localizations" : {
         "es" : {
@@ -1784,6 +1805,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se encuentra o no es ejecutable: %@"
+          }
+        }
+      }
+    },
+    "Notify while another app is in front" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificar mientras otra app esté en primer plano"
           }
         }
       }
@@ -2375,6 +2406,28 @@
         }
       }
     },
+    "The evaluation ended with an error." : {
+      "comment" : "Notification",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La evaluación terminó con un error."
+          }
+        }
+      }
+    },
+    "The evaluation is finished." : {
+      "comment" : "Notification",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La evaluación ha terminado."
+          }
+        }
+      }
+    },
     "The file is not a .wxmx (zip) archive." : {
       "localizations" : {
         "es" : {
@@ -2740,6 +2793,16 @@
         }
       }
     },
+    "When Maxima asks a question, stops at an error, or finishes." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando Maxima hace una pregunta, se detiene en un error o termina."
+          }
+        }
+      }
+    },
     "When a statement fails, the rest of its cell and the cells waiting after it are not run, as in wxMaxima." : {
       "localizations" : {
         "es" : {
@@ -2861,6 +2924,17 @@
         }
       }
     },
+    "asking a question" : {
+      "comment" : "Accessibility: a cell's state",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "haciendo una pregunta"
+          }
+        }
+      }
+    },
     "content.xml is not a wxMaxima document (root element %@)." : {
       "localizations" : {
         "es" : {
@@ -2939,7 +3013,19 @@
         }
       }
     },
+    "running" : {
+      "comment" : "Accessibility: a cell's state",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en ejecución"
+          }
+        }
+      }
+    },
     "selected" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -2988,6 +3074,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "el atributo de celda \"%@\" (se vuelve a guardar, no se usa)"
+          }
+        }
+      }
+    },
+    "waiting to run" : {
+      "comment" : "Accessibility: a cell's state",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en espera"
           }
         }
       }

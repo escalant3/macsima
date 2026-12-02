@@ -36,12 +36,21 @@ public final class WorksheetController {
     /// its questions come into view.
     @ObservationIgnored var followsRunningCells = false
     /// The cell that ran last.
-    @ObservationIgnored var evaluatingCell: UUID?
+    var evaluatingCell: UUID?
     /// The window acts on it.
     var evaluationScroll: EvaluationScroll?
     /// Bumped to give the answer field the keyboard.
     var answerFocusRequest = 0
     @ObservationIgnored var settleTask: Task<Void, Never>?
+
+    // News for a user in another app (EvaluationFollowing.swift).
+    @ObservationIgnored let notificationID = UUID().uuidString
+    @ObservationIgnored var notify: (EvaluationNotice, WorksheetController) -> Void = { EvaluationNotifier.shared.post($0, for: $1) }
+    @ObservationIgnored var isInBackground: () -> Bool = { NSApp.map { !$0.isActive } ?? false }
+    /// How the cells of this run ended: one failed; one was stopped (an
+    /// interrupt, a restart), which the user knows about.
+    @ObservationIgnored var runFailed = false
+    @ObservationIgnored var runStopped = false
 
     /// Whole cells selected (CellSelection.swift), in document order; empty
     /// while editing.
@@ -275,6 +284,7 @@ public final class WorksheetController {
         }
         editor.findMarks = find.marks(for: id)
         editor.errorMarks = errorMarks[id]
+        editor.runningStatement = runningStatement(of: id)
         editor.undoSource = { [weak self] in self?.undoManager }
         editor.onFocus = { [weak self] in self?.editorTookFocus(id) }
         editor.onEvaluate = { [weak self] in self?.evaluateAndAdvance(id) }
@@ -788,6 +798,7 @@ public final class WorksheetController {
                     setErrorMarks(ErrorMarks(text: text, statements: [], spots: [NSRange(location: at, length: length)]), for: id)
                 }
                 running.remove(id)
+                runFailed = true
                 if running.isEmpty { evaluationEnded() }
             }
         }
@@ -968,6 +979,12 @@ public final class WorksheetController {
                 enqueue(id, .append(.error(kind: nil, message: String(localized: "Not finished: \(reason).", comment: "A cell left unfinished; the argument says what happened to Maxima"))))
             }
             if asking == id { asking = nil }
+            switch outcome {
+            case .failed: runFailed = true
+            case .interrupted, .sessionDied: runStopped = true
+            case .completed, .cancelled: break
+            }
+            currentStatement[id] = nil
             enqueue(id, .cleanUp)
             flush()
             running.remove(id)
@@ -987,6 +1004,27 @@ public final class WorksheetController {
         asking = id
         if followsEvaluation { reveal(id) }
         flush()
+        tell(debugLevel == nil ? .question : .debugger)
+    }
+
+    /// The statement of the cell `id` Maxima is working on, while it is.
+    private func runningStatement(of id: UUID) -> RunningStatement? {
+        guard evaluatingCell == id, running.contains(id), let sent = sentStatements[id], let index = currentStatement[id],
+              index < sent.ranges.count else { return nil }
+        let range = sent.ranges[index]
+        return RunningStatement(text: sent.text, range: NSRange(location: range.lowerBound, length: range.count))
+    }
+
+    /// The cell whose editor shows its running statement.
+    @ObservationIgnored private var markedCell: UUID?
+
+    /// Moves the mark to the statement Maxima is working on. Called with
+    /// each flush, so statements that take no time never flicker.
+    private func markRunningStatement() {
+        if let old = markedCell, old != evaluatingCell { existingEditor(for: old)?.runningStatement = nil }
+        markedCell = evaluatingCell
+        guard let id = evaluatingCell else { return }
+        existingEditor(for: id)?.runningStatement = runningStatement(of: id)
     }
 
     /// Marks the statement that failed in the cell's input, and for a
@@ -1056,6 +1094,7 @@ public final class WorksheetController {
             }
         }
         if !batch.isEmpty { scrollToEvaluation() }
+        markRunningStatement()
     }
 
     static func apply(_ change: Change, to cell: inout Cell) {
@@ -1105,4 +1144,11 @@ public struct ErrorMarks: Equatable, Sendable {
     public var text: String
     public var statements: [NSRange]
     public var spots: [NSRange]
+}
+
+/// The statement Maxima is working on, as a UTF-16 range in `text`; shown
+/// only while the cell still holds that text.
+struct RunningStatement: Equatable {
+    var text: String
+    var range: NSRange
 }

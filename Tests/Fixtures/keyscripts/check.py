@@ -437,6 +437,17 @@ elif script == "follow-basics":
     check(d6["state"] == "idle" and 39 in d6["onScreen"] and d6["cells"][39]["focused"] and d6["firstResponder"] == "CellTextView",
           f"at the end the last cell is in view with the cursor: {d6['onScreen']} {d6['firstResponder']}")
     check([c["input"] for c in d6["cells"]] == [c["input"] for c in d1["cells"]], "no answer was typed into a cell")
+elif script == "running-basics":
+    d1, d2, d3 = (dump("running", n) for n in range(1, 4))
+    def states(d): return [c["runState"] for c in d["cells"]]
+    # The dump has one entry per coloured piece: "offset:text=color".
+    def marked(d, i): return "".join(b.split(":", 1)[1].rsplit("=", 1)[0] for b in d["cells"][i]["backgrounds"]
+                                     if b.endswith("=MacsimaRunningStatement"))
+    check(states(d1) == ["running", "queued", "queued"], f"the first cell runs, the others wait: {states(d1)}")
+    check(marked(d1, 0).replace(" ", "") == "forkthru10^9dosin(0.5);", f"the loop alone is marked: {marked(d1, 0)!r}")
+    check(states(d2) == ["idle"] * 3 and not marked(d2, 0), f"after an interrupt the marks are gone: {states(d2)} {marked(d2, 0)!r}")
+    check(states(d3) == ["idle", "asking", "idle"] and marked(d3, 1) == "asksign(zz);",
+          f"a question marks its cell and statement: {states(d3)} {marked(d3, 1)!r}")
 elif script == "l10n-es":
     d1, d2 = dump("l10n", 1), dump("l10n", 2)
     bar = d1["menuBar"]

@@ -15,6 +15,9 @@ wxMaxima stay in `docs/PARITY.md`.
   wxMaxima does. A question comes into view with the keyboard in its answer field, also after Shift+Return, and a
   folded section opens for it. Scrolling, typing or going to another cell stops this; the status bar then says
   Maxima is asking a question, with Go to Question, or offers Follow Evaluation (also in the Maxima menu).
+- **What runs now** (done 2026-12-02). The bars of cells waiting to run are outlines, the running cell's is green and
+  one asking a question is yellow; the statement Maxima works on is highlighted. While another app is in front, a
+  notification says when Maxima asks a question, stops at an error or finishes (Settings › Worksheet).
 
 ## 0.4.1 (2026-11-12)
 

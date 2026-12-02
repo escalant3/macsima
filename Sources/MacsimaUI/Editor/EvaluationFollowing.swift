@@ -119,6 +119,9 @@ extension WorksheetController {
     /// following ends a moment later. If it left the focused cell behind,
     /// the cursor goes to the last cell that ran, as in wxMaxima.
     func evaluationEnded() {
+        if !runStopped { tell(runFailed ? .failed : .finished) }
+        runFailed = false
+        runStopped = false
         guard followsEvaluation, followsRunningCells else { return stopFollowing() }
         settleTask?.cancel()
         settleTask = Task { [weak self] in
@@ -134,6 +137,17 @@ extension WorksheetController {
             // Its output may have pushed its input out of view: stay at the output.
             self.followsFocus = false
         }
+    }
+
+    /// Where the cell is in the evaluation, for its bar.
+    func runState(of id: UUID) -> CellRunState {
+        guard running.contains(id) else { return .idle }
+        return asking == id ? .asking : evaluatingCell == id ? .running : .queued
+    }
+
+    /// Tells a user who is in another app.
+    func tell(_ notice: EvaluationNotice) {
+        if isInBackground(), AppSettings.notifyInBackground { notify(notice, self) }
     }
 
     func isOnScreen(_ id: UUID?) -> Bool {
