@@ -9,6 +9,8 @@ wxMaxima stay in `docs/PARITY.md`.
 - **Find in the manual panel** (done 2026-12-02). A find field under the manual's search field marks every match on
   the page, in prose and examples, and steps through them (Return, ⌘G, ⌘⇧G). ⌘⇧F goes there from anywhere, ⌘F while
   the focus is in the panel. It searches the page shown, not the whole manual.
+- **Contents panel** (done 2026-12-02). Clicking a heading puts it at the top of the worksheet, with its section
+  below it. Before, a heading further down ended at the bottom edge.
 
 ## 0.4.1 (2026-11-12)
 
