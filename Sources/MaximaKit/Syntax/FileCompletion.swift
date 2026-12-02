@@ -69,6 +69,34 @@ public enum FileCompletion {
         }
     }
 
+    /// Functions whose first argument is a file name (wxMaxima's list).
+    static let fileFunctions: Set<String> = [
+        "load", "batchload", "batch", "demo", "opena", "opena_binary", "openr", "openr_binary", "openw", "openw_binary",
+        "show_image", "read_array", "read_list", "read_matrix", "read_binary_array", "read_binary_list",
+        "read_binary_matrix", "read_hashed_array", "read_nested_list",
+    ]
+    /// Placeholders of the templates that stand for a file name.
+    static let filePlaceholders: Set<String> = ["<file_name>", "<filename>", "<file>", "<imagename>", "<path>",
+                                                "<compiled_filename>", "<lisp_filename>"]
+
+    /// Where a file name is wanted but no string has been opened: right
+    /// after `load(`, or a selected `<file_name>`. The range the quotes replace.
+    public static func missingString(in text: String, selection: NSRange) -> NSRange? {
+        let ns = text as NSString
+        if selection.length > 0 {
+            return filePlaceholders.contains(ns.substring(with: selection))
+                && MaximaCompletion.placeholders(in: text).contains(selection) ? selection : nil
+        }
+        let tokens = MaximaTokenizer.tokenize(text)
+        guard let k = tokens.firstIndex(where: { $0.kind == .bracket && $0.range.upperBound == selection.location }), k > 0,
+              ns.character(at: tokens[k].range.lowerBound) == 40, tokens[k - 1].kind == .identifier else { return nil }
+        let name = NSRange(location: tokens[k - 1].range.lowerBound, length: tokens[k - 1].range.count)
+        guard fileFunctions.contains(ns.substring(with: name)) else { return nil }
+        // `load(|name)` or `load(|"x")`: something is there already.
+        if selection.location < ns.length, !") \n;$".contains(ns.substring(with: NSRange(location: selection.location, length: 1))) { return nil }
+        return selection
+    }
+
     /// The name of the call whose arguments hold token `k`.
     private static func function(around k: Int, in tokens: [MaximaToken], _ ns: NSString) -> String? {
         func piece(_ t: MaximaToken) -> String { ns.substring(with: NSRange(location: t.range.lowerBound, length: t.range.count)) }

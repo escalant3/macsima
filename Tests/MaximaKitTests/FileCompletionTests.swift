@@ -33,6 +33,19 @@ struct FileCompletionTests {
         #expect(nextLine?.isClosed == false)
     }
 
+    @Test func missingStrings() {
+        func missing(_ text: String, _ location: Int, _ length: Int = 0) -> NSRange? {
+            FileCompletion.missingString(in: text, selection: NSRange(location: location, length: length))
+        }
+        #expect(missing("load(", 5) == NSRange(location: 5, length: 0))
+        #expect(missing("load()", 5) == NSRange(location: 5, length: 0))
+        #expect(missing("load(x)", 5) == nil)
+        #expect(missing("sin(", 4) == nil)
+        #expect(missing("(", 1) == nil)
+        #expect(missing("openr(<file>)", 6, 6) == NSRange(location: 6, length: 6))
+        #expect(missing("f(<x>)", 2, 3) == nil)
+    }
+
     @Test func itemsFromAFolder() throws {
         let base = FileManager.default.temporaryDirectory.appending(path: "macsima-files-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: base) }

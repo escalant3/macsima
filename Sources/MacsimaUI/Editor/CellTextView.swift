@@ -602,6 +602,12 @@ final class CellTextView: NSTextView {
     /// (Ctrl+Shift+Space). One entry is inserted at once, as in wxMaxima;
     /// several open the list.
     func showCompletions(templatesOnly: Bool) {
+        if !templatesOnly, highlightsSyntax, let place = FileCompletion.missingString(in: string, selection: selectedRange()) {
+            breakUndoCoalescing()
+            replace(place, with: "\"\"")
+            breakUndoCoalescing()
+            setSelectedRange(NSRange(location: place.location + 1, length: 0))
+        }
         if !templatesOnly, let file = fileContext { return showFiles(file, insertsOnlyMatch: true) }
         let caret = selectedRange()
         guard highlightsSyntax, caret.length == 0,

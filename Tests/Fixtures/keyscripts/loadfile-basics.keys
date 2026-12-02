@@ -25,4 +25,15 @@ dump .build/keyscripts/loadfile-4.json
 # One undo step takes it back.
 key z cmd
 dump .build/keyscripts/loadfile-5.json
+key a cmd
+# Right after load( the quotes come too.
+type load(
+key escape
+dump .build/keyscripts/loadfile-6.json
+key escape
+key a cmd
+# A folder goes on with what is in it.
+type load("{repo}/Tests/Fixtures/scr
+key escape
+dump .build/keyscripts/loadfile-7.json
 quit
