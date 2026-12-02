@@ -188,6 +188,16 @@
         }
       }
     },
+    "Add to Variables" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir a Variables"
+          }
+        }
+      }
+    },
     "All" : {
       "localizations" : {
         "es" : {
@@ -580,6 +590,17 @@
         }
       }
     },
+    "Differentiate…" : {
+      "comment" : "Math output menu",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derivar…"
+          }
+        }
+      }
+    },
     "Dismiss" : {
       "localizations" : {
         "es" : {
@@ -662,6 +683,7 @@
       }
     },
     "Expand" : {
+      "comment" : "Math output menu",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -697,6 +719,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exportado a %@."
+          }
+        }
+      }
+    },
+    "Factor" : {
+      "comment" : "Math output menu",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Factorizar"
           }
         }
       }
@@ -1147,6 +1180,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Insertar celda de título"
+          }
+        }
+      }
+    },
+    "Integrate…" : {
+      "comment" : "Math output menu",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Integrar…"
           }
         }
       }
@@ -1921,6 +1965,28 @@
         }
       }
     },
+    "Plot 2D…" : {
+      "comment" : "Math output menu",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gráfico 2D…"
+          }
+        }
+      }
+    },
+    "Plot 3D…" : {
+      "comment" : "Math output menu",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gráfico 3D…"
+          }
+        }
+      }
+    },
     "Plots" : {
       "localizations" : {
         "es" : {
@@ -2145,6 +2211,28 @@
         }
       }
     },
+    "Simplify" : {
+      "comment" : "Math output menu",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simplificar"
+          }
+        }
+      }
+    },
+    "Solve…" : {
+      "comment" : "Math output menu",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resolver…"
+          }
+        }
+      }
+    },
     "Starting Maxima…" : {
       "comment" : "Maxima's state in the toolbar",
       "localizations" : {
@@ -2228,6 +2316,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Subsección"
+          }
+        }
+      }
+    },
+    "Substitute…" : {
+      "comment" : "Math output menu",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sustituir…"
           }
         }
       }
@@ -2565,6 +2664,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Título"
+          }
+        }
+      }
+    },
+    "To Float" : {
+      "comment" : "Math output menu",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convertir a decimal"
           }
         }
       }

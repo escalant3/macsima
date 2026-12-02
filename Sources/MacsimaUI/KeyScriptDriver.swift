@@ -246,6 +246,17 @@ enum KeyScriptDriver {
             } else {
                 log("copy-output: no math output \(rest)")
             }
+        case "math-action":
+            // `math-action <cell> <output> <action>` (0-based): an output's menu, on all of it.
+            let parts = rest.split(separator: " ").map(String.init)
+            if parts.count == 3, let c = Int(parts[0]), let o = Int(parts[1]), let action = MathAction(rawValue: parts[2]),
+               let controller = WorksheetController.keyController, c < controller.document.worksheet.cells.count,
+               o < controller.document.worksheet.cells[c].outputs.count,
+               case .math(let xml) = controller.document.worksheet.cells[c].outputs[o] {
+                controller.perform(action, on: WorksheetController.maximaInput(xml, part: nil), below: controller.document.worksheet.cells[c].id)
+            } else {
+                log("math-action: no math output \(rest)")
+            }
         case "pasteboard":
             // The pasteboard's types, text and picture size, as JSON.
             let pb = OutputCopy.pasteboard

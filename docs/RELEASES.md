@@ -22,6 +22,10 @@ wxMaxima stay in `docs/PARITY.md`.
   offers Maxima's packages and the files in the worksheet's folder, `demo("` the demos, other strings any file.
 - **Working directory** (done 2026-12-02). Maxima works in the worksheet's folder, as with wxMaxima, so
   `load("mine.mac")` finds a file next to the worksheet. An untitled worksheet works in the home folder.
+- **Commands on a result** (done 2026-12-02). The context menu of a math output works on the selected part, or all of
+  it: To Float, Simplify, Factor and Expand run in a new cell below; Solve…, Substitute…, Integrate…, Differentiate…
+  and the plots insert the command, ready to fill in. A name can be added to the Variables panel.
+- **`.wxmx` files** carry local times inside, not UTC (done 2026-12-02).
 
 ### Checks before this release
 
@@ -39,6 +43,8 @@ in `docs/RELEASING.md` waits for them.
   Question in the status bar (clicked) pick it up again.
 - [ ] **File names** in a worksheet in Documents or Desktop: macOS may ask once for access to the folder at the first
   Esc in a string. Save As to another folder moves the working directory: `load` finds a file there.
+- [ ] **Commands on a result**: select part of an output with the mouse and use the context menu (the key script acts on
+  whole outputs only).
 - [ ] **UI tests** (`Tests/UITests/README.md`): not run since the evaluation is followed.
 
 ## 0.4.1 (2026-11-12)

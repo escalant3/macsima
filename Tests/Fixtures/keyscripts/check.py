@@ -449,7 +449,7 @@ elif script == "running-basics":
     check(states(d3) == ["idle", "asking", "idle"] and marked(d3, 1) == "asksign(zz);",
           f"a question marks its cell and statement: {states(d3)} {marked(d3, 1)!r}")
 elif script == "loadfile-basics":
-    d1, d2, d3, d4, d5 = (dump("loadfile", n) for n in range(1, 6))
+    d1, d2, d3, d4, d5, d6, d7 = (dump("loadfile", n) for n in range(1, 8))
     def focused(d): return next(c["input"] for c in d["cells"] if c["focused"])
     check(focused(d1) == 'load("loadfile-mine.mac"', f"the only match is inserted, the string closed: {focused(d1)}")
     done = [c["outputs"] for c in d2["cells"] if c["input"].startswith('load("loadfile-mine.mac")')]
@@ -460,6 +460,19 @@ elif script == "loadfile-basics":
     check(narrowed[:1] == ["draw"] and len(narrowed) <= len(items), f"typing narrows it: {narrowed}")
     check(focused(d4) == 'load("draw"', f"Return inserts the package: {focused(d4)}")
     check(focused(d5) == 'load("draw', f"one undo step takes it back: {focused(d5)}")
+    check(focused(d6) == 'load("")' or focused(d6) == 'load(""', f"after load( the quotes are typed: {focused(d6)}")
+    check("draw" in d6.get("completion", {}).get("items", []), "and the list is open")
+    inside = d7.get("completion", {}).get("items", [])
+    check(focused(d7).endswith("/Tests/Fixtures/scripts/") and any(i.endswith("/debug-f.mac") for i in inside),
+          f"a folder stays open and lists its files: {focused(d7)} {inside}")
+elif script == "actions-basics":
+    d1, d2, d3 = (dump("actions", n) for n in range(1, 4))
+    def inputs(d): return [c["input"] for c in d["cells"]]
+    check(inputs(d1)[1] == "factor(x^2-1);" and d1["cells"][1]["outputs"] == ["math %o2 (x-1)*(x+1)"],
+          f"Factor runs in a new cell below: {inputs(d1)} {d1['cells'][1]['outputs']}")
+    check(inputs(d2)[1] == "solve([x^2-1], [<x>]);" and d2["cells"][1]["outputs"] == [] and d2["cells"][1]["focused"]
+          and d2["editor"]["selection"] == [16, 3], f"Solve waits, its placeholder selected: {inputs(d2)} {d2.get('editor', {}).get('selection')}")
+    check(d3["cells"][1]["outputs"] == ["math %o3 [x=-1,x=1]"], f"typed over and run: {d3['cells'][1]['outputs']}")
 elif script == "l10n-es":
     d1, d2 = dump("l10n", 1), dump("l10n", 2)
     bar = d1["menuBar"]

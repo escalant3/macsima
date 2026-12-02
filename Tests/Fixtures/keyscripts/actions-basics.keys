@@ -1,0 +1,16 @@
+# The context menu's Maxima commands on a math output.
+wait 3
+type x^2-1;
+key return shift
+wait 2
+math-action 0 0 factor
+wait 2
+dump .build/keyscripts/actions-1.json
+math-action 0 0 solve
+wait 1
+dump .build/keyscripts/actions-2.json
+type x
+key return shift
+wait 2
+dump .build/keyscripts/actions-3.json
+quit

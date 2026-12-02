@@ -157,6 +157,20 @@ struct MathOutputItem: View {
             ForEach(OutputCopy.Kind.allCases, id: \.self) { kind in
                 Button(kind.title) { OutputCopy.copy(xml, part: part, as: kind, scale: scale) }
             }
+            // Not for a question's prompt, which is no expression.
+            if wraps, let cellID {
+                let expression = WorksheetController.maximaInput(xml, part: part)
+                if !expression.isEmpty {
+                    Divider()
+                    ForEach(MathAction.allCases, id: \.self) { action in
+                        Button(action.title) { controller.perform(action, on: expression, below: cellID) }
+                    }
+                    if let name = WorksheetController.variableName(expression) {
+                        Divider()
+                        Button("Add to Variables") { controller.watch(name) }
+                    }
+                }
+            }
         }
     }
 }
