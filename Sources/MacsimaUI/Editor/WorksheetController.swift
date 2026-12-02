@@ -19,6 +19,7 @@ public final class WorksheetController {
     public var focusedCell: UUID? {
         didSet {
             if focusedCell != oldValue, !notingFocus { focusRequest &+= 1 }
+            if focusedCell != oldValue { stopFollowing() }
             followsFocus = true
             document.cursorCell = focusedCell
         }
@@ -27,12 +28,31 @@ public final class WorksheetController {
     /// Keep the focused cell in view while outputs above it grow; off once
     /// the user scrolls (WorksheetWindow watches live scrolling).
     @ObservationIgnored var followsFocus = true
+
+    // Following the evaluation (EvaluationFollowing.swift).
+    /// The user has not gone elsewhere since the evaluation started.
+    var followsEvaluation = false
+    /// The run scrolls along with its cells (Evaluate All); otherwise only
+    /// its questions come into view.
+    @ObservationIgnored var followsRunningCells = false
+    /// The cell that ran last.
+    @ObservationIgnored var evaluatingCell: UUID?
+    /// The window acts on it.
+    var evaluationScroll: EvaluationScroll?
+    /// Bumped to give the answer field the keyboard.
+    var answerFocusRequest = 0
+    @ObservationIgnored var settleTask: Task<Void, Never>?
+
     /// Whole cells selected (CellSelection.swift), in document order; empty
     /// while editing.
-    public internal(set) var selectedCells: [UUID] = []
+    public internal(set) var selectedCells: [UUID] = [] {
+        didSet { if !selectedCells.isEmpty { stopFollowing() } }
+    }
     /// A selected part of one math output (MathOutputSelection.swift); nil
     /// when none. Never at the same time as `selectedCells`.
-    public internal(set) var mathSelection: MathOutputSelection?
+    public internal(set) var mathSelection: MathOutputSelection? {
+        didSet { if mathSelection != nil { stopFollowing() } }
+    }
     /// Where Shift+arrows started growing the output selection.
     @ObservationIgnored var outputAnchor: OutputAnchor?
     /// Bumped when the keyboard selects an output, so the worksheet
@@ -184,6 +204,7 @@ public final class WorksheetController {
     /// in the window takes it at once, so the next keystroke lands there; a
     /// lazy cell not created yet takes it when it arrives.
     public func focus(_ id: UUID, caret place: CaretPlace) {
+        stopFollowing()
         reveal(id)
         caretRequest = CaretRequest(cell: id, place: place, serial: (caretRequest?.serial ?? 0) + 1)
         if let editor = editors[id], let window = editor.window {
@@ -248,13 +269,14 @@ public final class WorksheetController {
         let editor = CellTextView()
         editor.string = document.worksheet[id]?.input ?? ""
         editor.onTextChange = { [weak self] text in
+            self?.stopFollowing()
             self?.document.setInput(id, text)
             self?.find.documentChanged()
         }
         editor.findMarks = find.marks(for: id)
         editor.errorMarks = errorMarks[id]
         editor.undoSource = { [weak self] in self?.undoManager }
-        editor.onFocus = { [weak self] in self?.noteFocus(id) }
+        editor.onFocus = { [weak self] in self?.editorTookFocus(id) }
         editor.onEvaluate = { [weak self] in self?.evaluateAndAdvance(id) }
         editor.onLeave = { [weak self] up, x in self?.leave(id, up: up, x: x) ?? false }
         editor.onSelectCells = { [weak self] up in self?.startCellSelection(from: id, up: up) }
@@ -270,7 +292,7 @@ public final class WorksheetController {
         editor.onRemovedWhileFocused = { [weak self] in
             // Output above pushed the cell out of view: follow it, as
             // wxMaxima does, unless the user scrolled away.
-            guard let self, self.followsFocus, self.focusedCell == id else { return }
+            guard let self, self.followsFocus, self.focusedCell == id, !self.scrollsWithEvaluation else { return }
             DispatchQueue.main.async { self.requestFocus() }
         }
         editors[id] = editor
@@ -295,8 +317,11 @@ public final class WorksheetController {
     public func requestFocus() { focusRequest &+= 1 }
 
     /// The user scrolled the worksheet: stop following the focused cell
-    /// until it gets the focus again.
-    func userScrolled() { followsFocus = false }
+    /// until it gets the focus again, and the evaluation.
+    func userScrolled() {
+        followsFocus = false
+        stopFollowing()
+    }
 
     /// An editor took the focus by itself (a click, Tab): record it without
     /// a focus request, so the worksheet doesn't scroll.
@@ -725,13 +750,16 @@ public final class WorksheetController {
     /// Shift+Return: evaluates the cell, then moves on as wxMaxima does: to
     /// the next cell that has an editor, or to a new code cell at the end.
     public func evaluateAndAdvance(_ id: UUID) {
+        beginFollowing(runningCells: false)
         evaluate(id)
         let cells = document.worksheet.cells
         guard let index = cells.firstIndex(where: { $0.id == id }) else { return }
-        if let next = cells[(index + 1)...].first(where: { $0.hasEditor && isVisible($0.id) }) {
-            focusedCell = next.id
-        } else {
-            focusedCell = document.insertCell(.code, after: cells.last?.id, undo: undoManager)
+        keepingFollowing {
+            if let next = cells[(index + 1)...].first(where: { $0.hasEditor && isVisible($0.id) }) {
+                focusedCell = next.id
+            } else {
+                focusedCell = document.insertCell(.code, after: cells.last?.id, undo: undoManager)
+            }
         }
     }
 
@@ -760,6 +788,7 @@ public final class WorksheetController {
                     setErrorMarks(ErrorMarks(text: text, statements: [], spots: [NSRange(location: at, length: length)]), for: id)
                 }
                 running.remove(id)
+                if running.isEmpty { evaluationEnded() }
             }
         }
     }
@@ -779,6 +808,7 @@ public final class WorksheetController {
     }
 
     public func evaluateAll() {
+        beginFollowing(runningCells: true)
         for cell in document.worksheet.codeCells { evaluate(cell.id) }
     }
 
@@ -820,6 +850,8 @@ public final class WorksheetController {
     public func answer(_ text: String, for id: UUID) {
         guard asking == id, let session else { return }
         asking = nil
+        // The user is at the question: go on from here, as wxMaxima does.
+        followsEvaluation = true
         // Keep what Maxima gets (the session adds a missing ";", not to a
         // debugger command), as wxMaxima stores it.
         var sent = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -852,6 +884,7 @@ public final class WorksheetController {
         switch event {
         case .started(let index, let statement):
             currentStatement[id] = index
+            evaluatingCell = id
             if index == 0 {
                 staleCells.remove(id)
                 enqueue(id, .clearOutputs)
@@ -903,11 +936,11 @@ public final class WorksheetController {
             enqueue(id, .appendText(line))
         case .question(let prompt):
             enqueue(id, .append(.question(prompt: Self.storedMath(prompt), answer: nil)))
-            asking = id
+            ask(in: id)
         case .debugger(let level):
             debugLevel = level
             enqueue(id, .append(.question(prompt: "<math><st>Maxima debugger (dbm:\(level))</st></math>", answer: nil)))
-            asking = id
+            ask(in: id)
         case .error(let kind, let message):
             enqueue(id, .error(kind: kind.rawValue, message: message))
             markError(in: id, syntax: kind == .syntax, message: message)
@@ -938,6 +971,7 @@ public final class WorksheetController {
             enqueue(id, .cleanUp)
             flush()
             running.remove(id)
+            if running.isEmpty { evaluationEnded() }
             // Maxima's progress text ("Preparing Frame #3") is done once
             // nothing runs; wxMaxima shows "Ready" there.
             if running.isEmpty, statusFromMaxima {
@@ -945,6 +979,14 @@ public final class WorksheetController {
                 statusFromMaxima = false
             }
         }
+    }
+
+    /// A question or debugger prompt waits in the cell `id`: shows it now
+    /// when the evaluation is followed, even in a folded section.
+    private func ask(in id: UUID) {
+        asking = id
+        if followsEvaluation { reveal(id) }
+        flush()
     }
 
     /// Marks the statement that failed in the cell's input, and for a
@@ -1013,6 +1055,7 @@ public final class WorksheetController {
                 for change in changes { Self.apply(change, to: &cell) }
             }
         }
+        if !batch.isEmpty { scrollToEvaluation() }
     }
 
     static func apply(_ change: Change, to cell: inout Cell) {

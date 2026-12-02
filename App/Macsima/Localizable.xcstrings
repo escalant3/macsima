@@ -833,6 +833,16 @@
         }
       }
     },
+    "Follow Evaluation" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir la evaluación"
+          }
+        }
+      }
+    },
     "Fonts" : {
       "localizations" : {
         "es" : {
@@ -899,6 +909,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ir a la entrada anterior"
+          }
+        }
+      }
+    },
+    "Go to Question" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ir a la pregunta"
           }
         }
       }
@@ -1483,6 +1503,16 @@
         }
       }
     },
+    "Maxima is asking a question." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maxima hace una pregunta."
+          }
+        }
+      }
+    },
     "Maxima is not asking a question." : {
       "localizations" : {
         "es" : {
@@ -1989,6 +2019,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SVG"
+          }
+        }
+      }
+    },
+    "Scroll along with the cells as Maxima runs them" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desplazar la hoja con las celdas a medida que Maxima las ejecuta"
           }
         }
       }

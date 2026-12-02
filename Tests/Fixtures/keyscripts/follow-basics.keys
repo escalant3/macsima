@@ -1,0 +1,34 @@
+# Evaluate All in a worksheet longer than the window (follow-basics.wxm, 40
+# cells, questions in cells 20 and 30): the view follows the cells to the
+# question, the answer field has the keyboard, and the answer goes on.
+wait 2
+open-copy Tests/Fixtures/keyscripts/follow-basics.wxm .build/keyscripts/follow-copy.wxm
+wait 4
+resize 800 500
+menu Restart Maxima
+wait 3
+dump .build/keyscripts/follow-1.json
+key r cmd
+wait 14
+dump .build/keyscripts/follow-2.json
+shot .build/keyscripts/follow-2.png
+# Typed into the answer field: no click.
+type pos
+key return
+wait 1
+dump .build/keyscripts/follow-3.json
+# Going to another cell stops the following; the next question waits out of view.
+scroll-to 1
+wait 8
+dump .build/keyscripts/follow-4.json
+shot .build/keyscripts/follow-4.png
+# The status bar's Go to Question does the same.
+menu Follow Evaluation
+wait 2
+dump .build/keyscripts/follow-5.json
+type neg
+key return
+wait 8
+dump .build/keyscripts/follow-6.json
+shot .build/keyscripts/follow-6.png
+quit

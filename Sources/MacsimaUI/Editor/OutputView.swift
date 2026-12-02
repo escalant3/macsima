@@ -244,6 +244,8 @@ struct AnswerField: View {
     @Environment(WorksheetController.self) private var controller
     @State private var text = ""
     @FocusState private var focused: Bool
+    /// The last `answerFocusRequest` that was acted on.
+    @State private var handledRequest = 0
     @Environment(\.worksheetScale) private var scale
 
     var body: some View {
@@ -255,6 +257,22 @@ struct AnswerField: View {
                 .focused($focused)
                 .onSubmit { controller.answer(text, for: cellID) }
                 .onAppear { focused = true }
+                .task(id: controller.answerFocusRequest) { await takeFocus() }
+        }
+    }
+
+    /// The field can appear while the worksheet scrolls to it, when setting
+    /// `focused` has no effect; and setting it again changes nothing. So:
+    /// as long as nothing has the keyboard, off and on again.
+    private func takeFocus() async {
+        for _ in 0..<10 {
+            try? await Task.sleep(for: .milliseconds(100))
+            guard !Task.isCancelled, controller.asking == cellID, let window = controller.window,
+                  window.firstResponder === window || controller.answerFocusRequest != handledRequest else { return }
+            handledRequest = controller.answerFocusRequest
+            focused = false
+            try? await Task.sleep(for: .milliseconds(20))
+            focused = true
         }
     }
 }

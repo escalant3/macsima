@@ -38,6 +38,7 @@ struct WorksheetWindow: View {
                             caretRequest: controller.caretRequest,
                             makeEditor: { controller.editor(for: cell.id) }
                         )
+                        .onGeometryChange(for: CGFloat.self, of: \.size.height) { _ in controller.cellResized() }
                         .id(cell.id)
                     }
                 }
@@ -54,6 +55,14 @@ struct WorksheetWindow: View {
                 guard let id = controller.focusedCell else { return }
                 let anchor: UnitPoint? = controller.takeScrollToTop(id) ? .top : nil
                 withAnimation { proxy.scrollTo(id, anchor: anchor) }
+            }
+            .onChange(of: controller.evaluationScroll) { _, scroll in
+                guard let scroll else { return }
+                if scroll.isNewCell || scroll.output == nil { proxy.scrollTo(scroll.cell) }
+                guard let output = scroll.output else { return }
+                let place = OutputScrollID(cell: scroll.cell, output: output)
+                // Once the lazy stack made the cell, its output can be found.
+                if scroll.isNewCell { DispatchQueue.main.async { proxy.scrollTo(place) } } else { proxy.scrollTo(place) }
             }
             .onChange(of: controller.scrollRequest?.serial) {
                 guard let id = controller.scrollRequest?.cell else { return }
@@ -104,7 +113,7 @@ struct WorksheetWindow: View {
         .onChange(of: undoManager) { _, new in controller.undoManager = new }
         .onChange(of: controller.asking) { _, asking in
             // The answer field had the focus; give it back to the current cell.
-            if asking == nil { controller.requestFocus() }
+            if asking == nil { controller.answerFieldClosed() }
         }
         .onChange(of: document.worksheet.cells.map(\.id)) { old, new in
             // The focused cell went away (undo, delete): focus its neighbour.
@@ -202,6 +211,18 @@ struct StatusBar: View {
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityIdentifier("status-message")
+            if controller.asking != nil, controller.sessionState == .question {
+                Text("Maxima is asking a question.")
+                    .foregroundStyle(.orange)
+                Button("Go to Question") { controller.followEvaluation() }
+                    .controlSize(.small)
+                    .accessibilityIdentifier("go-to-question")
+            } else if !controller.running.isEmpty, !controller.followsEvaluation {
+                Button("Follow Evaluation") { controller.followEvaluation() }
+                    .controlSize(.small)
+                    .help("Scroll along with the cells as Maxima runs them")
+                    .accessibilityIdentifier("follow-evaluation")
+            }
             if let since = controller.busySince {
                 TimelineView(.periodic(from: since, by: 0.1)) { context in
                     Text(Self.seconds(context.date.timeIntervalSince(since)))
