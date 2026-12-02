@@ -47,4 +47,135 @@ dump .build/keyscripts/panels-8.json
 shot .build/keyscripts/panels-8.png
 wait 6
 dump .build/keyscripts/panels-9.json
+# A click puts a heading further down at the top of the worksheet, not
+# just at its bottom edge.
+key 0 cmd
+type c: 0;
+key 0 cmd
+type c: 1;
+key 0 cmd
+type c: 2;
+key 0 cmd
+type c: 3;
+key 0 cmd
+type c: 4;
+key 0 cmd
+type c: 5;
+key 0 cmd
+type c: 6;
+key 0 cmd
+type c: 7;
+key 0 cmd
+type c: 8;
+key 0 cmd
+type c: 9;
+key 0 cmd
+type c: 10;
+key 0 cmd
+type c: 11;
+key 0 cmd
+type c: 12;
+key 0 cmd
+type c: 13;
+key 0 cmd
+type c: 14;
+key 0 cmd
+type c: 15;
+key 0 cmd
+type c: 16;
+key 0 cmd
+type c: 17;
+key 0 cmd
+type c: 18;
+key 0 cmd
+type c: 19;
+key 0 cmd
+type c: 20;
+key 0 cmd
+type c: 21;
+key 0 cmd
+type c: 22;
+key 0 cmd
+type c: 23;
+key 0 cmd
+type c: 24;
+key 0 cmd
+type c: 25;
+key 0 cmd
+type c: 26;
+key 0 cmd
+type c: 27;
+key 0 cmd
+type c: 28;
+key 0 cmd
+type c: 29;
+key 3 cmd
+type End
+key 0 cmd
+type c: 30;
+key 0 cmd
+type c: 31;
+key 0 cmd
+type c: 32;
+key 0 cmd
+type c: 33;
+key 0 cmd
+type c: 34;
+key 0 cmd
+type c: 35;
+key 0 cmd
+type c: 36;
+key 0 cmd
+type c: 37;
+key 0 cmd
+type c: 38;
+key 0 cmd
+type c: 39;
+key 0 cmd
+type c: 40;
+key 0 cmd
+type c: 41;
+key 0 cmd
+type c: 42;
+key 0 cmd
+type c: 43;
+key 0 cmd
+type c: 44;
+key 0 cmd
+type c: 45;
+key 0 cmd
+type c: 46;
+key 0 cmd
+type c: 47;
+key 0 cmd
+type c: 48;
+key 0 cmd
+type c: 49;
+key 0 cmd
+type c: 50;
+key 0 cmd
+type c: 51;
+key 0 cmd
+type c: 52;
+key 0 cmd
+type c: 53;
+key 0 cmd
+type c: 54;
+key 0 cmd
+type c: 55;
+key 0 cmd
+type c: 56;
+key 0 cmd
+type c: 57;
+key 0 cmd
+type c: 58;
+key 0 cmd
+type c: 59;
+wait 1
+scroll-to 0
+wait 1
+contents-click 3
+wait 1
+dump .build/keyscripts/panels-10.json
+shot .build/keyscripts/panels-10.png
 quit

@@ -213,6 +213,23 @@ public final class WorksheetController {
         scrollRequest = (id, (scrollRequest?.serial ?? 0) + 1)
     }
 
+    /// The cell the next focus scroll puts at the top of the worksheet,
+    /// instead of just bringing it into view.
+    @ObservationIgnored private var scrollsToTop: UUID?
+
+    /// The Contents panel: focuses a heading and shows it at the top of the
+    /// worksheet, with its section below it.
+    func goToHeading(_ id: UUID) {
+        scrollsToTop = id
+        focus(id, caret: .end)
+    }
+
+    /// Whether the focus scroll for `id` puts it at the top (once).
+    func takeScrollToTop(_ id: UUID) -> Bool {
+        defer { scrollsToTop = nil }
+        return scrollsToTop == id
+    }
+
     /// The Symbols panel: types `glyph` at the focused cell's caret, as typing
     /// does (one undo step with the typing around it). Beeps without a cell.
     func insertSymbol(_ glyph: String) {

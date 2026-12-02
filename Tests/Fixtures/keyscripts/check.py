@@ -340,6 +340,10 @@ elif script == "panels-basics":
     s8, s9 = dump("panels", 8)["statusBar"], dump("panels", 9)["statusBar"]
     check(s8["busy"] and s8["cpu"] > 50, f"while the loop runs: the clock runs and Maxima uses a core: {s8}")
     check(not s9["busy"] and s9["last"] > 2, f"afterwards, how long it took: {s9}")
+    c10 = dump("panels", 10).get("caret", {})
+    end = [c["input"] for c in dump("panels", 10)["cells"] if c["focused"]]
+    check(end == ["End"] and c10.get("visible") and c10["visibleTop"] - c10["caretTop"] < 60,
+          f"a click on a heading further down puts it at the top of the worksheet: {end} {c10}")
 elif script == "modes-basics":
     d = lambda n: dump("modes", n)
     def cell(n, start):
