@@ -229,6 +229,7 @@ The sidebar on the right has four panels. ⌘⌥0 shows or hides it. View › Co
 
 **Manual** shows Maxima's manual, the text `describe` prints.
 - **F1** looks up the name or operator at the caret, or the selected text. Right-click in a code cell for Look Up "…" in Maxima Manual.
+- **Plots in the worksheet:** `wxplot2d`, `wxdraw3d`, `wxhistogram`, `with_slider` and the like have no entry of their own, so the panel opens the function they call (`plot2d`, `draw3d`, `histogram`).
 - **Matches:** every entry with that name is shown (`diff` has three), with its section.
 - **Links:** names the manual mentions are links. Related topics are listed at the end.
 - **Find on this page:** ⌘⇧F goes to the find field under the search field (⌘F does too while the focus is in the panel). Matches are highlighted as you type, in the text and the examples, whatever the case. Return or ⌘G goes to the next match, ⌘⇧G to the previous one, and Esc clears the field and returns to the worksheet.

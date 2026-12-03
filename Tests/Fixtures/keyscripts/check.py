@@ -345,6 +345,7 @@ elif script == "help-basics":
     check(h(5)["entries"] == ["diff", "diff <1>", "diff <2>"], f"diff has three entries, all shown: {h(5)}")
     check(h(6)["entries"] == [] and h(6)["error"] is None, f"no entry for nosuchtopic: {h(6)}")
     check(h(13)["topic"] == "Nouns and Verbs" and h(13)["entries"] == ["Nouns and Verbs"], f"a section has a page: {h(13)}")
+    check(h(14)["topic"] == "plot2d" and h(14)["entries"][:1] == ["plot2d"], f"F1 on wxplot2d opens plot2d: {h(14)}")
     check(h(7)["pending"] == "expand" and dump("help", 7)["state"] == "question",
           f"while asksign waits, the lookup waits: {h(7)}")
     f = lambda n: h(n)["find"]

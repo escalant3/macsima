@@ -123,6 +123,13 @@ struct HelpTests {
         #expect(MaximaHelp.topic(in: "\"integrate\"", caret: 4) == nil)
         #expect(MaximaHelp.topic(in: "a   b", caret: 2) == nil)
     }
+
+    @Test func embeddedPlotsOpenThePlotsTheyCall() {
+        #expect(MaximaHelp.manualTopic(for: "wxplot2d") == "plot2d")
+        #expect(MaximaHelp.manualTopic(for: "wxdraw3d") == "draw3d")
+        #expect(MaximaHelp.manualTopic(for: "plot2d") == "plot2d")
+        #expect(MaximaHelp.manualTopic(for: "wxplot_size") == "wxplot_size", "only the functions listed")
+    }
 }
 
 @Suite(.serialized, .enabled(if: Integration.maximaAvailable))
@@ -151,6 +158,22 @@ struct HelpIntegrationTests {
         // No input label used up: the next statement is still (%i1).
         let cell = await drain(try await session.evaluate(cellID: "a", text: "1;"))
         #expect(cell.contains(.prompt(label: 2)), "the prompt after (%i1) is (%i2)")
+        await session.shutdown()
+    }
+
+    /// The manual has the entries the embedded plots are sent to, and none of their own.
+    @Test func embeddedPlotsHaveManualEntries() async throws {
+        let session = MaximaSession()
+        var events = session.events.makeAsyncIterator()
+        try await session.start()
+        for (name, topic) in MaximaHelp.embeddedPlots {
+            await session.help(name)
+            let own = MaximaHelp.parse(try #require(await reply(&events)))
+            #expect(own.entries.isEmpty, "\(name) needs no mapping")
+            await session.help(topic)
+            let page = MaximaHelp.parse(try #require(await reply(&events)))
+            #expect(page.entries.contains { $0.name == topic }, "\(topic) for \(name)")
+        }
         await session.shutdown()
     }
 

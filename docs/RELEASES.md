@@ -38,6 +38,8 @@ wxMaxima stay in `docs/PARITY.md`.
 - **Manual sections wrap** (done 2026-12-03). Pages such as Nouns and Verbs show their text as paragraphs that fit the
   panel, not as examples to scroll sideways. Numbered lists and option lists wrap too. Examples and tables keep their
   lines, and the wide ones still scroll.
+- **Help for embedded plots** (done 2026-12-03). F1 on `wxplot2d`, `wxdraw3d`, `wxhistogram` and the other functions
+  that draw in the worksheet opens the manual's page for the function they call (`plot2d`, `draw3d`, `histogram`).
 - **`.wxmx` files** carry local times inside, not UTC (done 2026-12-02).
 
 ### Checks before this release

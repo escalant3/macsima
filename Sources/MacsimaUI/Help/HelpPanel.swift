@@ -25,9 +25,9 @@ public final class HelpModel {
 
     init() {}
 
-    /// Shows the panel and looks `topic` up.
+    /// Shows the panel and looks `topic` up (`wxplot2d` as `plot2d`).
     public func lookUp(_ topic: String, remember: Bool = true) {
-        let topic = topic.trimmingCharacters(in: .whitespacesAndNewlines)
+        let topic = MaximaHelp.manualTopic(for: topic.trimmingCharacters(in: .whitespacesAndNewlines))
         onShow?()
         guard !topic.isEmpty else { return }
         if remember, let current = page?.topic, current != topic { history.append(current) }

@@ -76,6 +76,31 @@ public enum MaximaHelp {
         return piece.replacingOccurrences(of: "\\", with: "")
     }
 
+    /// Functions that draw in the worksheet and have no entry in Maxima's
+    /// manual, with the entry of the function they call. The first two groups
+    /// are the glue's (wxMathML.lisp), the last is from Maxima's packages
+    /// descriptive and drawdf. `contour_plot` and `implicit_plot` are obsolete
+    /// and undocumented: they call `plot2d`.
+    static let embeddedPlots = [
+        "wxplot2d": "plot2d", "wxplot3d": "plot3d",
+        "wxcontour_plot": "plot2d", "wximplicit_plot": "plot2d",
+        "wxanimate": "plot2d", "with_slider": "plot2d",
+
+        "wxdraw": "draw", "wxdraw2d": "draw2d", "wxdraw3d": "draw3d", "wxdraw_list": "draw",
+        "wxanimate_draw": "draw2d", "wxanimate_draw3d": "draw3d",
+        "with_slider_draw": "draw2d", "with_slider_draw2d": "draw2d", "with_slider_draw3d": "draw3d",
+        "with_slider_draw_bare": "draw",
+
+        "wxbarsplot": "barsplot", "wxboxplot": "boxplot", "wxhistogram": "histogram",
+        "wxpiechart": "piechart", "wxscatterplot": "scatterplot", "wxstarplot": "starplot",
+        "wxdrawdf": "drawdf",
+    ]
+
+    /// The manual's topic for a name: `plot2d` for `wxplot2d`, else the name itself.
+    public static func manualTopic(for name: String) -> String {
+        embeddedPlots[name] ?? name
+    }
+
     public static func unescape(_ s: String) -> String {
         guard s.contains("&") else { return s }
         return s.replacingOccurrences(of: "&lt;", with: "<").replacingOccurrences(of: "&gt;", with: ">")

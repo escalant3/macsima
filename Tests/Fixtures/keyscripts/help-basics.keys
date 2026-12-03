@@ -70,6 +70,12 @@ help Nouns and Verbs
 wait 2
 dump .build/keyscripts/help-13.json
 shot .build/keyscripts/help-13.png
+# A plot that draws in the worksheet opens the function it calls.
+key 0 cmd
+type wxplot2d
+menu Look Up in Maxima Manual
+wait 2
+dump .build/keyscripts/help-14.json
 # While Maxima waits for an answer, a lookup waits too.
 key 0 cmd
 type asksign(y);
