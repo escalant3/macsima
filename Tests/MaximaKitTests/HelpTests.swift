@@ -8,10 +8,10 @@ import Testing
 /// recorded by `HelpIntegrationTests` with MACSIMA_RECORD_HELP=1.
 enum HelpFixtures {
     static let dir = Fixtures.transcripts.appending(path: "help")
-    static let topics = ["integrate", "diff", "nosuchtopic", ":="]
+    static let topics = ["integrate", "diff", "nosuchtopic", ":=", "Nouns and Verbs"]
 
     static func file(_ topic: String) -> URL {
-        dir.appending(path: topic == ":=" ? "colon-equals.txt" : "\(topic).txt")
+        dir.appending(path: topic == ":=" ? "colon-equals.txt" : topic == "Nouns and Verbs" ? "nouns-and-verbs.txt" : "\(topic).txt")
     }
 
     static func page(_ topic: String) throws -> HelpPage {
@@ -64,6 +64,55 @@ struct HelpTests {
                 "examples keep their lines, without the indentation")
         let all = blocks.compactMap { if case .prose(let p, _, _) = $0 { p } else { nil } }.joined()
         #expect(all.contains("see also ‘ldefint’.") && !all.contains("*note"), "info references become ‘name’")
+    }
+
+    /// A section's prose starts at the left edge, its examples where an
+    /// entry's prose does.
+    @Test func sectionBlocks() throws {
+        let blocks = MaximaHelp.blocks(try HelpFixtures.page("Nouns and Verbs").entries[0].text)
+        #expect(blocks.first == .heading("8.2 Nouns and Verbs"))
+        let prose = blocks.compactMap { if case .prose(let p, 0, false) = $0 { p } else { nil } }
+        #expect(prose.count == 4)
+        #expect(prose[0].hasPrefix("Maxima distinguishes between operators which are \"nouns\" and operators which"))
+        #expect(prose[1].hasPrefix("The verb form is distinguished by a leading dollar sign ‘$’ on the corresponding"))
+        let code = blocks.compactMap { if case .code(let c) = $0 { c } else { nil } }
+        #expect(code.count == 1 && code[0].hasPrefix("(%i1) foo (x) := x^2;\n"), "the example keeps its lines")
+        #expect(blocks.count == 6)
+    }
+
+    @Test func listsAndExamplesWithoutBlankLines() {
+        let text = """
+         -- Function: f (<x>)
+
+             Example:
+                  (%i1) f (1);
+                  (%o1)                  1
+
+               1. First the environment is set up by
+                  scanning the arguments.
+               2. Then the rest.
+
+             ‘epsabs’
+                  Desired absolute error.
+                  Default is 0
+             ‘limit’
+                  Size of the work array
+
+                  a    b
+                  c    d
+        """
+        #expect(MaximaHelp.blocks(text) == [
+            .heading("Function: f (<x>)"),
+            .prose("Example:", level: 0, bullet: false),
+            .code("(%i1) f (1);\n(%o1)                  1"),
+            .prose("1. First the environment is set up by scanning the arguments.", level: 1, bullet: false),
+            .prose("2. Then the rest.", level: 1, bullet: false),
+            .prose("‘epsabs’", level: 0, bullet: false),
+            .prose("Desired absolute error. Default is 0", level: 1, bullet: false),
+            .prose("‘limit’", level: 0, bullet: false),
+            .prose("Size of the work array", level: 1, bullet: false),
+            .code("a    b\nc    d"),
+        ])
     }
 
     @Test func topicAtCaret() {

@@ -89,35 +89,136 @@ public enum MaximaHelp {
         text.matches(of: /‘([^’\n]+)’/).map { ($0.range, String($0.1)) }
     }
 
-    /// An entry's text in pieces a panel can lay out: the info manual's
-    /// lines are filled to 70 columns, so prose is joined into paragraphs
+    /// A page's text in pieces a panel can lay out: the info manual's
+    /// lines are filled to 72 columns, so prose is joined into paragraphs
     /// that wrap at any width, and the rest keeps its lines. Info's
     /// `*note name::` references become ‘name’.
+    ///
+    /// An entry's prose is indented by 5 columns and its examples by 10; a
+    /// section's (`Nouns and Verbs`) by 0, with 3 on the first line of most
+    /// paragraphs, and 5. A section can contain entries.
     public static func blocks(_ text: String) -> [HelpBlock] {
         let text = text.replacing(/\*[Nn]ote\s+([^:]+?)::/) { "‘" + $0.1.split(whereSeparator: \.isWhitespace).joined(separator: " ") + "’" }
         var blocks: [HelpBlock] = []
         var lines: [Substring] = []
-        func indent(_ line: Substring) -> Int { line.prefix { $0 == " " }.count }
+        /// Where the prose starts.
+        var margin = 5
         func flush() {
             defer { lines = [] }
             guard let first = lines.first else { return }
-            let body = lines.map { $0.trimmingCharacters(in: .whitespaces) }
             if first.hasPrefix(" -- ") {
+                margin = 5
                 blocks.append(.heading(String(first.dropFirst(4))))
-                blocks += body.dropFirst().map { .signature($0) }
-            } else if lines.allSatisfy({ indent($0) == 5 }) {
-                blocks.append(.prose(body.joined(separator: " "), level: 0, bullet: false))
-            } else if body[0].hasPrefix("• "), lines.dropFirst().allSatisfy({ indent($0) == indent(first) + 2 }) {
-                blocks.append(.prose(String(body.joined(separator: " ").dropFirst(2)), level: max(0, (indent(first) - 5) / 3), bullet: true))
+                blocks += lines.dropFirst().map { .signature($0.trimmingCharacters(in: .whitespaces)) }
+                return
+            }
+            let start = indent(first)
+            if start == 0 || (start == 3 && lines.dropFirst().allSatisfy { indent($0) == 0 || indent($0) >= 5 }) { margin = 0 }
+            if start == 0, lines.count == 2, isUnderline(lines[1], of: first) {
+                blocks.append(.heading(String(first)))
             } else {
-                let least = lines.map(indent).min() ?? 0
-                blocks.append(.code(lines.map { String($0.dropFirst(least)) }.joined(separator: "\n")))
+                blocks += paragraph(lines, margin: margin) ?? [code(lines)]
             }
         }
         for line in text.split(separator: "\n", omittingEmptySubsequences: false) {
-            if line.trimmingCharacters(in: .whitespaces).isEmpty { flush() } else { lines.append(line) }
+            if line.trimmingCharacters(in: .whitespaces).isEmpty { flush(); continue }
+            // A few entries follow the text above without a blank line.
+            if line.prefixMatch(of: /\s-- [A-Z][A-Za-z ]*:\s/) != nil { flush() }
+            lines.append(line)
         }
         flush()
         return blocks
+    }
+
+    private static func indent(_ line: Substring) -> Int { line.prefix { $0 == " " }.count }
+
+    private static func code(_ lines: [Substring]) -> HelpBlock {
+        let least = lines.map(indent).min() ?? 0
+        return .code(lines.map { String($0.dropFirst(least)) }.joined(separator: "\n"))
+    }
+
+    /// The `=====` under a section's title.
+    private static func isUnderline(_ line: Substring, of title: Substring) -> Bool {
+        guard let mark = line.first, "*=-.".contains(mark) else { return false }
+        return line.count == title.count && line.allSatisfy { $0 == mark }
+    }
+
+    /// Lines without a blank one between them: prose, list items, and the
+    /// examples that follow either directly. Nil when they are an example
+    /// or a table as a whole.
+    private static func paragraph(_ lines: [Substring], margin: Int) -> [HelpBlock]? {
+        var blocks: [HelpBlock] = []
+        var prose: [String] = []
+        var level = 0, bullet = false
+        /// The column the lines of the current prose continue at.
+        var column: Int?
+        func endProse() {
+            if !prose.isEmpty { blocks.append(.prose(prose.joined(separator: " "), level: level, bullet: bullet)) }
+            prose = []
+            column = nil
+        }
+        var k = 0
+        while k < lines.count {
+            let line = lines[k]
+            let at = indent(line)
+            let body = line.trimmingCharacters(in: .whitespaces)
+            // A line of a session, a table or a menu. A sentence may go on
+            // with a label: `(%o3) will not evaluate`.
+            let verbatim = body.contains(/\S {3,}\S/) || body.hasPrefix("(%i") || (body.hasPrefix("(%") && at != column)
+                || (body.hasPrefix("* ") && body.contains("::"))
+            if !verbatim, body.hasPrefix("• ") {
+                endProse()
+                (prose, level, bullet, column) = ([String(body.dropFirst(2))], max(0, (at - margin) / 3), true, at + 2)
+            } else if !verbatim, at > margin, let number = body.prefixMatch(of: /\d+\.\s/) {
+                endProse()
+                (prose, level, bullet, column) = ([body], max(1, (at - margin) / 3), false, at + number.0.count)
+            } else if !verbatim, at == column {
+                prose.append(body)
+            } else if !verbatim, at == margin || (margin == 0 && at == 3) {
+                endProse()
+                (prose, level, bullet, column) = ([body], 0, false, margin)
+            } else {
+                // Indented further: what an item or an option goes on to
+                // say, or an example, up to the next line of the prose.
+                let end = lines[k...].firstIndex { indent($0) <= margin || (margin == 0 && indent($0) == 3) } ?? lines.count
+                guard end > k else { return nil }
+                let run = lines[k..<end]
+                let describes = prose.count == 1 && prose[0].hasPrefix("‘") && prose[0].hasSuffix("’")
+                if !verbatim, isProse(run, describes: describes) {
+                    endProse()
+                    blocks.append(.prose(run.map { $0.trimmingCharacters(in: .whitespaces) }.joined(separator: " "),
+                                         level: max(1, (at - margin) / 5), bullet: false))
+                } else {
+                    guard k > 0, at >= margin + 5 else { return nil }
+                    endProse()
+                    // A list of options has its names at a column of its own.
+                    if body.hasPrefix("‘"), body.hasSuffix("’"), let options = paragraph(Array(run), margin: at) {
+                        blocks += options.map { block in
+                            if case .prose(let text, let level, let bullet) = block { .prose(text, level: level + 1, bullet: bullet) } else { block }
+                        }
+                    } else {
+                        blocks.append(code(Array(run)))
+                    }
+                }
+                k = end
+                continue
+            }
+            k += 1
+        }
+        endProse()
+        return blocks
+    }
+
+    /// Whether indented lines read as sentences, not as an example: all at
+    /// one column, mostly plain words, ending like a sentence. What
+    /// `describes` the ‘option’ above it needs no such signs.
+    private static func isProse(_ lines: ArraySlice<Substring>, describes: Bool) -> Bool {
+        guard let first = lines.first, lines.allSatisfy({ indent($0) == indent(first) }) else { return false }
+        let text = lines.map { $0.trimmingCharacters(in: .whitespaces) }.joined(separator: " ")
+        if describes { return !text.contains("(%i") && !text.contains(/\S {3,}\S/) }
+        guard let last = text.last, ".:,)".contains(last), !text.contains("(%"), !text.contains(":=") else { return false }
+        let words = text.split(separator: " ")
+        let plain = words.count { $0.wholeMatch(of: /[("‘]?[A-Za-z][a-z'-]*[)"’]?[.,:;]?/) != nil }
+        return words.count >= 5 && plain * 10 >= words.count * 7
     }
 }

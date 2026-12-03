@@ -65,6 +65,11 @@ key f cmd
 wait 1
 dump .build/keyscripts/help-12.json
 key escape
+# A section's page, whose text wraps to the panel.
+help Nouns and Verbs
+wait 2
+dump .build/keyscripts/help-13.json
+shot .build/keyscripts/help-13.png
 # While Maxima waits for an answer, a lookup waits too.
 key 0 cmd
 type asksign(y);

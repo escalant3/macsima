@@ -81,7 +81,7 @@ Things to know when using these as test fixtures:
 
 `help/` holds the replies of `macsima-help` (`Sources/MaximaKit/Resources/macsima.lisp`) for `integrate`, `diff`,
 `:=` and `nosuchtopic`, as `<macsima-help>` tag contents, recorded 2026-10-20 from Homebrew Maxima 5.50.0 by
-`HelpIntegrationTests` with `MACSIMA_RECORD_HELP=1`. `HelpTests` parses them offline.
+`HelpIntegrationTests` with `MACSIMA_RECORD_HELP=1`, and for the section `Nouns and Verbs` (2026-12-03). `HelpTests` parses them offline.
 
 ## Variable replies
 
