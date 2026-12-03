@@ -62,6 +62,17 @@ public actor MaximaSession {
     }
     private var queue: [CellJob] = []
     private var current: CellJob?
+    /// When the last interrupt was sent, until Maxima shows it has handled it
+    /// (a prompt other than a question) or gets something new to do.
+    private var interruptSent: ContinuousClock.Instant?
+    /// How long another interrupt is held back while one is being handled.
+    /// SBCL turns Maxima's debugger hook off while it runs, so a second
+    /// interrupt arriving then lands in SBCL's own debugger, whose prompt has
+    /// no tags: the session would wait for ever. After this time a press goes
+    /// through, in case the first one was lost.
+    var interruptGrace: Duration = .seconds(1)
+    /// The last question Maxima asked.
+    private var openQuestion: String?
     /// Plain-text lines of the running statement, for error detection.
     private var statementText: [String] = []
 
@@ -104,6 +115,7 @@ public actor MaximaSession {
         lispMode = false
         lastLabel = 1
         lastCellID = nil
+        interruptSent = nil
         interruptChannelReady = false
         interruptChannelPromised = nil
         token = makeToken()
@@ -224,11 +236,14 @@ public actor MaximaSession {
         guard let transport, state == .question || state == .debugger else { throw .noQuestion }
         var line = text.trimmingWhitespace
         if !(state == .debugger && line.hasPrefix(":")) && !line.hasSuffix(";") && !line.hasSuffix("$") { line += ";" }
+        interruptSent = nil
         setState(.busy)
         transport.send(line + "\n")
     }
 
-    /// Interrupts the running statement and drops the queued cells.
+    /// Interrupts the running statement and drops the queued cells. Does
+    /// nothing more while Maxima is still handling an interrupt just sent
+    /// (see `interruptGrace`).
     @discardableResult
     public func interrupt(via method: InterruptMethod = .automatic) -> InterruptResult {
         guard let transport, [.busy, .question, .debugger].contains(state) else { return .nothingToInterrupt }
@@ -237,17 +252,15 @@ public actor MaximaSession {
             finish(job, .interrupted)
         }
         queue.removeAll()
-        switch method {
-        case .channel:
-            return transport.interruptViaChannel() ? .channel : .noChannel
-        case .signal:
-            transport.interruptViaSignal()
-            return .signal
-        case .automatic:
-            if transport.interruptViaChannel() { return .channel }
-            transport.interruptViaSignal()
-            return .signal
+        if let sent = interruptSent, sent.duration(to: .now) < interruptGrace { return .alreadyInterrupting }
+        if method != .signal, transport.interruptViaChannel() {
+            interruptSent = .now
+            return .channel
         }
+        if method == .channel { return .noChannel }
+        interruptSent = .now
+        transport.interruptViaSignal()
+        return .signal
     }
 
     private func runNext() {
@@ -271,6 +284,7 @@ public actor MaximaSession {
             }
         }
         statementText.removeAll()
+        interruptSent = nil
         job.sink.yield(.started(index: job.next, statement))
         setState(.busy)
         if !lispMode, GlueLisp.isBreakCommand(statement) {
@@ -435,6 +449,11 @@ public actor MaximaSession {
     }
 
     private func prompt(_ kind: PromptKind) {
+        // A SIGINT while SBCL flushes its output makes it send the same bytes
+        // again (fixture interrupts/question-twice.txt). Nobody answered the
+        // question, so a second copy is not a new one.
+        if interruptSent != nil, state == .question, case .question(let content) = kind, content == openQuestion { return }
+        if case .question(let content) = kind { openQuestion = content } else { interruptSent = nil }
         switch kind {
         case .main(let label):
             lispMode = false

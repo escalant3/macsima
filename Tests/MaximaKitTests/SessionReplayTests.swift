@@ -182,6 +182,61 @@ struct SessionReplayTests {
         await session.shutdown()
     }
 
+    /// Maxima's output when SIGINT hits while it flushes a question, as recorded.
+    private func questionTwice() throws -> ReplayTransport {
+        let file = Fixtures.transcripts.appending(path: "interrupts/question-twice.txt")
+        let bytes = try Data(contentsOf: file)
+        let end = Data("</PROMPT>".utf8)
+        let question = try #require(bytes.range(of: end)).upperBound
+        let again = try #require(bytes.range(of: end, in: question..<bytes.count)).upperBound
+        let label = try #require(bytes.range(of: end, in: again..<bytes.count)).upperBound
+        return ReplayTransport(startup: try ReplayTransport.split("08-asksign").startup,
+                               segments: [(.send, bytes[..<question]), (.signal, bytes[question..<again]),
+                                          (.signal, bytes[again..<label]), (.send, bytes[label...])])
+    }
+
+    @Test func questionSentTwiceIsAskedOnce() async throws {
+        let transport = try questionTwice()
+        let session = makeSession(transport)
+        await session.setInterruptGrace(.zero)   // the second press releases the rest of the recording
+        try await session.start()
+        var it = try await session.evaluate(cellID: "q", text: "asksign(y); 3;").makeAsyncIterator()
+        var events: [CellEvent] = []
+        await collect(&it, into: &events)
+        #expect(await session.state == .question)
+        #expect(await session.interrupt(via: .signal) == .signal)
+        #expect(await session.interrupt(via: .signal) == .signal)
+        await collect(&it, into: &events)
+        #expect(events.last == .finished(.interrupted))
+        #expect(events.count { if case .question = $0 { true } else { false } } == 1)
+        let next = await drain(try await session.evaluate(cellID: "n", text: "2+2;"))
+        #expect(next.last == .finished(.completed))
+        await session.shutdown()
+    }
+
+    @Test func secondInterruptWaitsForTheFirst() async throws {
+        let transport = try questionTwice()
+        let session = makeSession(transport)
+        await session.setInterruptGrace(.seconds(60))
+        try await session.start()
+        var it = try await session.evaluate(cellID: "q", text: "asksign(y); 3;").makeAsyncIterator()
+        var events: [CellEvent] = []
+        await collect(&it, into: &events)
+        #expect(await session.interrupt(via: .signal) == .signal)
+        #expect(await session.interrupt(via: .signal) == .alreadyInterrupting)
+        #expect(await session.interrupt() == .alreadyInterrupting)
+        #expect(transport.interruptPaths == [.signal], "Maxima got one interrupt")
+        await session.setInterruptGrace(.zero)
+        #expect(await session.interrupt(via: .signal) == .signal, "a later press goes through")
+        await collect(&it, into: &events)
+        #expect(events.last == .finished(.interrupted))
+        // The next statement can be interrupted at once.
+        await session.setInterruptGrace(.seconds(60))
+        _ = try await session.evaluate(cellID: "n", text: "2+2;")
+        #expect(await session.interrupt(via: .signal) != .alreadyInterrupting)
+        await session.shutdown()
+    }
+
     @Test func interruptDropsQueuedCells() async throws {
         let transport = try ReplayTransport.fixture("22-interrupt-channel")
         let session = makeSession(transport)
@@ -365,4 +420,8 @@ struct SessionReplayTests {
         }
         await session.shutdown()
     }
+}
+
+extension MaximaSession {
+    func setInterruptGrace(_ grace: Duration) { interruptGrace = grace }
 }

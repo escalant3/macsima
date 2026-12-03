@@ -16,29 +16,17 @@ struct ModesIntegrationTests {
         await collect(&it, into: &events)
         #expect(await session.state == .question)
         let result = await session.interrupt(via: method)
-        // Rarely (1 run in about 10, under load) nothing at all comes back
-        // after the SIGINT: press again, and end the session rather than
-        // hang when that doesn't help either.
+        // A second interrupt right after the first must not reach Maxima: it
+        // would land in SBCL's own debugger, and nothing would come back.
+        let second = await session.interrupt(via: method)
+        #expect(second == .alreadyInterrupting || second == .nothingToInterrupt)
+        // End the session rather than hang the run if nothing comes back.
         let impatient = Task {
-            for press in 2...4 {
-                try await Task.sleep(for: .seconds(4))
-                print("interrupt via \(method): no end after 4 s in state \(await session.state), press \(press)")
-                _ = await session.interrupt(via: method)
-            }
-            try await Task.sleep(for: .seconds(4))
+            try await Task.sleep(for: .seconds(15))
             await session.kill(reason: "the interrupt never arrived")
         }
         defer { impatient.cancel() }
         await collect(&it, into: &events)
-        // SIGINT sometimes reaches Maxima while it prints the question, and
-        // it asks again (seen under load); interrupting again stops it, as
-        // a second press of Interrupt does in the app.
-        var again = 0
-        while case .question? = events.last, again < 3 {
-            again += 1
-            _ = await session.interrupt(via: method)
-            await collect(&it, into: &events)
-        }
         impatient.cancel()
         print("interrupt via \(method): \(result); events after the question:", events.drop { if case .question = $0 { false } else { true } })
         #expect(events.last == .finished(.interrupted))

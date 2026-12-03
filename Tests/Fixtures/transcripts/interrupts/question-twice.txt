@@ -1,0 +1,13 @@
+
+<suppressOutput>
+</suppressOutput>
+<PROMPT><math><st>Is </st><mi lisp="*var-tag*">y</mi><st> positive, negative or zero?</st></math></PROMPT>
+<PROMPT><math><st>Is </st><mi lisp="*var-tag*">y</mi><st> positive, negative or zero?</st></math></PROMPT>
+Maxima encountered a Lisp error:
+
+ Interactive interrupt at #x187B94834.
+
+Automatically continuing.
+To enable the Lisp debugger set *debugger-hook* to nil.
+<PROMPT>(%i2) </PROMPT><math><lbl altCopy="%o2">(%o2) </lbl><mn>4</mn></math>
+<PROMPT>(%i3) </PROMPT>

@@ -110,6 +110,8 @@ public enum InterruptResult: Sendable, Equatable {
     case signal
     /// Nothing was running.
     case nothingToInterrupt
+    /// Maxima is still handling the interrupt sent just before; no other one was sent.
+    case alreadyInterrupting
     /// `.channel` was asked for but there is no channel.
     case noChannel
 }

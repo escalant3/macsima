@@ -77,6 +77,12 @@ Things to know when using these as test fixtures:
 | 34 | plots and animations (glue only, Phase 3) | `with_slider`, `wxanimate` with `wxanimate_framerate:5`, `wxdraw2d`, then `wxplot_usesvg:true` and an SVG `wxplot2d` and `wxdraw2d`, `with_slider_draw` (lists its `.gnuplot` and `.data` files among the frames): the `slide` tag; frame files in the order shown |
 | 35 | subscripts (glue only, 2026-11-04) | `h_asc;`, `v_0;`, `x_1;`, `f_x(y);`, `pochhammer(x,k);`, `legendre_p(n,x);`, `derivabbrev:true$`, `'diff(f(x),x);`, `x[1];`: every one prints as `munder`, a subscript in wxMaxima |
 
+## Interrupts
+
+`interrupts/question-twice.txt` is what Maxima 5.50.0 sent for `asksign(y); 3;`, SIGINT while the question waited,
+then `2+2;`, without the startup output (recorded 2026-12-02 in 1 of about 190 runs under load). SBCL sent the
+question's bytes twice. `SessionReplayTests` replays it.
+
 ## Help replies
 
 `help/` holds the replies of `macsima-help` (`Sources/MaximaKit/Resources/macsima.lisp`) for `integrate`, `diff`,

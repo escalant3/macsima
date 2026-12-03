@@ -33,6 +33,8 @@ wxMaxima stay in `docs/PARITY.md`.
 - **Completing units** (done 2026-12-02). With ezunits loaded, Esc after a backquote (``5 ` kilo``) completes units.
 - **Maxima's options** (done 2026-12-02). Settings › Maxima takes command-line options, for instance
   `-X '--dynamic-space-size 4000'` for more memory, and shows the folder of the startup files.
+- **Interrupting twice** (done 2026-12-02). A second press of Interrupt right after the first no longer reaches Maxima,
+  where it could leave it hanging. A question interrupted with SIGINT is no longer shown twice.
 - **Manual sections wrap** (done 2026-12-03). Pages such as Nouns and Verbs show their text as paragraphs that fit the
   panel, not as examples to scroll sideways. Numbered lists and option lists wrap too. Examples and tables keep their
   lines, and the wide ones still scroll.
