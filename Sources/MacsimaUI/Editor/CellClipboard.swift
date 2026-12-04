@@ -63,7 +63,7 @@ enum CellClipboard {
                     switch output {
                     case .math(let xml):
                         let out = MathMLTranslator.translate(xml)
-                        if !out.plainText.isEmpty { lines.append((out.label.map { "(\($0)) " } ?? "") + out.plainText) }
+                        if !out.plainText.isEmpty { lines.append((out.labelText.map { $0 + " " } ?? "") + out.plainText) }
                     case .text(let t) where !t.isEmpty: lines.append(t)
                     case .error(_, let message): lines.append(message)
                     case .image(_, _, let label, _): lines.append((label.map { "(\($0)) " } ?? "") + "(Graphics)")

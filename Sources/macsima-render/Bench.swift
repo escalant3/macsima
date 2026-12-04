@@ -36,9 +36,9 @@ enum Bench {
             LazyVStack(alignment: .leading, spacing: 6) {
                 ForEach(items) { item in
                     if images {
-                        MathImageOutputView(mathML: item.out.mathML, label: item.out.label)
+                        MathImageOutputView(mathML: item.out.mathML, label: item.out.labelText)
                     } else {
-                        MathOutputView(mathML: item.out.mathML, label: item.out.label)
+                        MathOutputView(mathML: item.out.mathML, label: item.out.labelText)
                     }
                 }
             }

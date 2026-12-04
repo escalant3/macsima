@@ -11,6 +11,10 @@ import Foundation
 public struct MathOutput: Sendable {
     /// The output label without parentheses, such as `%o3` or `%t1`.
     public var label: String?
+    /// What Maxima's `checkrat` adds after the label: `/R/` for a
+    /// canonical rational expression (`rat`), `/T/` for a Taylor series,
+    /// `/P/` for a Poisson series; nil for none.
+    public var labelAnnotation: String? = nil
     /// Standard MathML (`<math>…</math>`), or empty when the chunk held only an image.
     public var mathML: String
     /// `mathML` with a `data-p` attribute on the element each node of
@@ -31,6 +35,28 @@ public struct MathOutput: Sendable {
     public var plainText: String
     /// False when the XML did not parse; `mathML` then holds the raw text.
     public var wellFormed: Bool
+
+    /// The label as shown in the label column: `(%o3)/R/`.
+    public var labelText: String? {
+        label.map { "(\($0))" + (labelAnnotation ?? "") }
+    }
+
+    /// Splits a `lbl` element into its name and annotation. The glue writes
+    /// `altCopy="%o2"` and `(%o2)/R/ ` as text; wxMaxima's saved files have
+    /// `(%o2)/R/` and a tab in both.
+    public static func parseLabel(altCopy: String?, text: String) -> (name: String, annotation: String?) {
+        func split(_ s: String) -> (String, String?) {
+            let trimmed = s.trimmingCharacters(in: .whitespacesAndNewlines)
+            if let m = trimmed.firstMatch(of: #/^(.*\))(/[A-Z]/)$/#) {
+                return (String(m.output.1), String(m.output.2))
+            }
+            return (trimmed, nil)
+        }
+        let (fromText, annotation) = split(text)
+        let (fromAlt, altAnnotation) = altCopy.map(split) ?? (fromText, nil)
+        let name = fromAlt.trimmingCharacters(in: CharacterSet(charactersIn: "()").union(.whitespacesAndNewlines))
+        return (name, annotation ?? altAnnotation)
+    }
 }
 
 public enum MathMLTranslator {
@@ -59,7 +85,7 @@ public enum MathMLTranslator {
         let body = context.emit(root)
         let tagged = body.isEmpty ? "" : "<math display=\"block\">\(body)</math>"
         let plain = MaximaInputText.of(root, quoteStrings: context.label != nil).trimmingCharacters(in: .whitespaces)
-        return MathOutput(label: context.label, mathML: untagged(tagged), taggedMathML: tagged, tree: MathTree(root),
+        return MathOutput(label: context.label, labelAnnotation: context.labelAnnotation, mathML: untagged(tagged), taggedMathML: tagged, tree: MathTree(root),
                           imagePaths: context.imagePaths, imagePPI: context.imagePPI, animation: context.animation, unknownTags: context.unknown.sorted(),
                           plainText: plain, wellFormed: true)
     }
@@ -94,6 +120,7 @@ public enum MathMLTranslator {
 private struct Context {
     var depth = 0
     var label: String?
+    var labelAnnotation: String?
     var imagePaths: [String] = []
     var imagePPI: [String: String] = [:]
     var animation: (frames: [String], attributes: [String: String])?
@@ -279,9 +306,7 @@ private struct Context {
         case "line":
             return Self.mtext(node.textContent)
         case "lbl":
-            let raw = attrs["altCopy"] ?? node.textContent
-            // Glue labels read "%o1"; wxMaxima's saved ones "(%o1)" and a tab.
-            label = raw.trimmingCharacters(in: CharacterSet(charactersIn: "()").union(.whitespacesAndNewlines))
+            (label, labelAnnotation) = MathOutput.parseLabel(altCopy: attrs["altCopy"], text: node.textContent)
             return ""
         case "mi", "v":
             return identifier(node.textContent)

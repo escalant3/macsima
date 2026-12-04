@@ -51,7 +51,7 @@ struct MathMLSnapshotTests {
             #expect(out.unknownTags.isEmpty, "\(name) #\(i + 1) unknown tags: \(out.unknownTags)")
             if !out.mathML.isEmpty { #expect(isWellFormed(out.mathML), "\(name) #\(i + 1) MathML is well formed") }
             lines += [
-                "### \(i + 1)", "in:    \(chunk)", "label: \(out.label ?? "-")",
+                "### \(i + 1)", "in:    \(chunk)", "label: \(out.label ?? "-")" + (out.labelAnnotation.map { " " + $0 } ?? ""),
                 "image: \(out.imagePaths.isEmpty ? "-" : out.imagePaths.joined(separator: " "))",
                 "text:  \(out.plainText)", "out:   \(out.mathML)", "",
             ]
@@ -105,6 +105,18 @@ struct MathMLTranslatorTests {
         #expect(out.label == "%t1")
         #expect(out.imagePaths == ["/tmp/a.png"])
         #expect(out.mathML == "")
+    }
+
+    /// Maxima's checkrat tags, as recorded in 36-label-annotations.
+    @Test func labelAnnotations() throws {
+        let labels = try MathFixtures.chunks("36-label-annotations").map { MathMLTranslator.translate($0) }
+            .filter { $0.label != nil }.map { $0.labelText ?? "" }
+        #expect(labels == ["(%o1)", "(%o2)/R/", "(%o3)/R/", "(%o4)/T/", "(%o5)/R/", "(%o6)", "(%o7)/P/", "(%o8)"])
+        // wxMaxima's saved files: the annotation in altCopy too, then a tab.
+        let saved = MathMLTranslator.translate(#"<math><lbl altCopy="(%o7)/R/&#x09;">(%o7)/R/ </lbl><v>x</v></math>"#)
+        #expect(saved.label == "%o7" && saved.labelAnnotation == "/R/")
+        let plain = MathMLTranslator.translate(#"<math><lbl altCopy="(%o7)&#x09;">(%o7) </lbl><v>x</v></math>"#)
+        #expect(plain.label == "%o7" && plain.labelAnnotation == nil && plain.labelText == "(%o7)")
     }
 
     @Test func constructs() {

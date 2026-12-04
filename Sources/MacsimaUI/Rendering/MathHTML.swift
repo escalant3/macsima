@@ -32,7 +32,8 @@ public enum MathHTML {
     /// Width of the label column, the editor's gutter width.
     static let labelWidth = 52
 
-    /// A page holding `mathML` with an optional output label on the left.
+    /// A page holding `mathML` with an optional output label on the left,
+    /// as shown: `(%o3)` or `(%o3)/R/` (MathOutput.labelText).
     /// The page reports `[width, height, token, width on one line]` to the
     /// `size` message handler; the token tells reports from this page apart
     /// from late reports of the page it replaced.
@@ -49,7 +50,7 @@ public enum MathHTML {
         func px(_ v: CGFloat) -> String { String(format: "%.2fpx", v * scale) }
         let gap = String(format: "%.2fpx", CGFloat(gutterSpacing) * scale + CGFloat(Self.gap - gutterSpacing))
         // The label column is always there, so unlabelled math (questions) lines up too.
-        let labelHTML = labelColumn ? "<span class=\"lbl\">\(label.map { "(\(escape($0)))" } ?? "")</span>"
+        let labelHTML = labelColumn ? "<span class=\"lbl\">\(label.map(escape) ?? "")</span>"
             : "<span class=\"lbl\" style=\"display: none\"></span>"
         return """
         <!doctype html><html><head><meta charset="utf-8"><style>

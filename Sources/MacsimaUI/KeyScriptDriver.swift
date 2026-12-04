@@ -5,6 +5,7 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 import WorksheetKit
+import WXMLKit
 
 /// Drives the app from a script of key events, for checking the editor
 /// without Accessibility permission: synthesized NSEvents are posted to the
@@ -436,7 +437,8 @@ enum KeyScriptDriver {
         info["selectedCells"] = controller.selectedCells.compactMap { ids.firstIndex(of: $0) }
         info["firstResponder"] = NSApp.keyWindow?.firstResponder.map { String(describing: type(of: $0)) } ?? ""
         info["renders"] = MathSnapshotRenderer.shared.recent.map { r -> [String: Any] in
-            ["label": r.label ?? "", "wrap": r.wrap.map { Int($0) } ?? -1,
+            ["label": r.label.map { MathOutput.parseLabel(altCopy: nil, text: $0).name } ?? "",
+             "annotation": r.label.flatMap { MathOutput.parseLabel(altCopy: nil, text: $0).annotation } ?? "", "wrap": r.wrap.map { Int($0) } ?? -1,
              "width": Int(r.size.width), "height": Int(r.size.height), "natural": Int(r.natural)]
         }
         info["renderTimeouts"] = MathSnapshotRenderer.shared.timeouts

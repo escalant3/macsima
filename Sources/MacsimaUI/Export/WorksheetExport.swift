@@ -66,7 +66,7 @@ enum WorksheetExport {
             let out = TranslationCache.shared.translate(xml)
             // A plot's own math chunk is empty: its image is an output of its own.
             guard !out.mathML.isEmpty else { return "" }
-            return "<div class=\"row\"><span class=\"lbl\">\(escape(out.label.map { "(\($0))" } ?? ""))</span>"
+            return "<div class=\"row\"><span class=\"lbl\">\(escape(out.labelText ?? ""))</span>"
                 + "<div class=\"math\">\(out.mathML)</div></div>\n"
         case .text(let text):
             return text.isEmpty ? "" : "<pre class=\"text\">\(escape(text))</pre>\n"
@@ -267,7 +267,7 @@ enum WorksheetExport {
             let out = TranslationCache.shared.translate(xml)
             guard !out.mathML.isEmpty else { return "" }
             // The label on the left, as Maxima shows it (amsmath's leqno).
-            let tag = out.label.map { "\\tag*{\\color{labelcolor}\\ttfamily (\(texEscape($0)))}" } ?? ""
+            let tag = out.labelText.map { "\\tag*{\\color{labelcolor}\\ttfamily \(texEscape($0))}" } ?? ""
             if let tex = LaTeXTranslator.translate(xml) {
                 guard !tex.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return "" }
                 // No empty line inside: it would end a paragraph in math mode.

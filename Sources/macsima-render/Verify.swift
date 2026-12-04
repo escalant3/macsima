@@ -25,7 +25,7 @@ enum Verify {
         let shared = MathSnapshotRenderer.shared
         var tasks: [Task<NSImage?, Never>] = []
         for out in outs {
-            tasks.append(Task { await shared.render(mathML: out.mathML, label: out.label, dark: false)?.image })
+            tasks.append(Task { await shared.render(mathML: out.mathML, label: out.labelText, dark: false)?.image })
         }
         for (i, task) in tasks.enumerated() {
             let image = await task.value
@@ -54,7 +54,7 @@ enum Verify {
         var failures = 0
         for (i, out) in outs.enumerated() {
             guard let tree = out.tree,
-                  let rendered = await MathSnapshotRenderer.shared.render(mathML: out.taggedMathML, label: out.label,
+                  let rendered = await MathSnapshotRenderer.shared.render(mathML: out.taggedMathML, label: out.labelText,
                                                                           dark: false, width: 480)
             else { failures += 1; print("BAD part #\(i): not rendered"); continue }
             let layout = MathLayout(tree: tree, measured: rendered.parts)
@@ -113,7 +113,7 @@ enum Verify {
                         latest = size
                         if !resumed { resumed = true; c.resume() }
                     }
-                    web.show(mathML: out.mathML, label: out.label, wrap: .width(width))
+                    web.show(mathML: out.mathML, label: out.labelText, wrap: .width(width))
                 }
                 let report = try? await web.evaluateJavaScript("lineBreakReport()") as? [Any]
                 web.removeFromSuperview()
@@ -145,7 +145,7 @@ enum Verify {
         defer { web.removeFromSuperview() }
         var sizes: [CGSize] = []
         web.sizeObserver = { sizes.append($0) }
-        web.show(mathML: outs[0].mathML, label: outs[0].label, wrap: .page)
+        web.show(mathML: outs[0].mathML, label: outs[0].labelText, wrap: .page)
         for _ in 0..<50 where sizes.isEmpty { try? await Task.sleep(for: .milliseconds(100)) }
         let narrow = sizes.last ?? .zero
         web.frame.size.width = 1000
@@ -188,7 +188,7 @@ enum Verify {
                 latest = size
                 if !resumed { resumed = true; c.resume() }
             }
-            web.show(mathML: out.mathML, label: out.label)
+            web.show(mathML: out.mathML, label: out.labelText)
         }
         try? await Task.sleep(for: .milliseconds(300))
         web.frame.size = latest

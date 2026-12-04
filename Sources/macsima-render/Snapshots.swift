@@ -94,7 +94,7 @@ enum Snapshots {
                 latest = size
                 if !resumed { resumed = true; c.resume() }
             }
-            web.show(mathML: out.mathML, label: out.label, wrap: wrap)
+            web.show(mathML: out.mathML, label: out.labelText, wrap: wrap)
         }
         try? await Task.sleep(for: .milliseconds(300))   // fonts settle, later size reports arrive
         let size = CGSize(width: latest.width + 8, height: latest.height + 8)

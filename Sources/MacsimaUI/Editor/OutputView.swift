@@ -132,9 +132,9 @@ struct MathOutputItem: View {
     var body: some View {
         let out = TranslationCache.shared.translate(xml)
         Group {
-            if out.mathML.isEmpty, let label = out.label {
+            if out.mathML.isEmpty, let label = out.labelText {
                 // An empty result: just its label, like wxMaxima shows it.
-                Text("(\(label))")
+                Text(verbatim: label)
                     .font(.system(size: WorksheetMetrics(scale: scale).gutterFontSize, design: .monospaced))
                     .foregroundStyle(Color(white: 0.54))
                     .frame(width: WorksheetMetrics(scale: scale).gutterWidth, alignment: .trailing)
@@ -142,12 +142,12 @@ struct MathOutputItem: View {
                 EmptyView()
             } else if let cellID, let tree = out.tree {
                 let part = controller.mathSelection(cell: cellID, output: index, xml: xml)
-                MathImageOutputView(mathML: out.taggedMathML, label: out.label, wraps: wraps, tree: tree,
+                MathImageOutputView(mathML: out.taggedMathML, label: out.labelText, wraps: wraps, tree: tree,
                                     selection: part) { [controller, index, xml] new in
                     controller.selectMath(new, cell: cellID, output: index, xml: xml)
                 }
             } else {
-                MathImageOutputView(mathML: out.taggedMathML, label: out.label, wraps: wraps)
+                MathImageOutputView(mathML: out.taggedMathML, label: out.labelText, wraps: wraps)
             }
         }
         .accessibilityElement(children: .ignore)

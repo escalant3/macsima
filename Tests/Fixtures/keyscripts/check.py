@@ -56,6 +56,13 @@ elif script == "restart-basics":
     d3 = dump("restart", 3)["cells"]
     check(labels(3) == [1, 2, 3] and stale(3) == [False, False, False] and d3[2]["outputs"] == ["math %o3 2"],
           f"Cmd+R after the restart runs past 1/0 (abort on error off): {labels(3)} {d3[2]['outputs']}")
+elif script == "annotations-basics":
+    d1 = dump("annotations", 1)
+    outs = [o for o in d1["cells"][0]["outputs"] if o.startswith("math")]
+    check([o.split()[1] for o in outs] == ["%o2", "%o3", "%o4", "%o5", "%o6"], f"five results: {outs}")
+    shown = {r["label"]: r["annotation"] for r in d1["renders"]}
+    check(shown == {"%o2": "/R/", "%o3": "/R/", "%o4": "/T/", "%o5": "/P/", "%o6": ""},
+          f"rat gives /R/, taylor /T/, intopois /P/, ratdisrep none: {shown}")
 elif script == "wrap-basics":
     def renders(n, label):
         return [r for r in dump("wrap", n)["renders"] if r["label"] == label]

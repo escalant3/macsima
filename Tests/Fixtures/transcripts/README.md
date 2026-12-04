@@ -76,6 +76,7 @@ Things to know when using these as test fixtures:
 | 33 | long outputs (glue only, Phase 3) | 12 outputs wider than a window: expansions, a long list, a rational function, the roots of a cubic, an integral, `sin` of a polynomial, a Taylor series, a 2×30 matrix, an equation, a `block` definition, a product, powers of `sqrt(2)`: line breaking |
 | 34 | plots and animations (glue only, Phase 3) | `with_slider`, `wxanimate` with `wxanimate_framerate:5`, `wxdraw2d`, then `wxplot_usesvg:true` and an SVG `wxplot2d` and `wxdraw2d`, `with_slider_draw` (lists its `.gnuplot` and `.data` files among the frames): the `slide` tag; frame files in the order shown |
 | 35 | subscripts (glue only, 2026-11-04) | `h_asc;`, `v_0;`, `x_1;`, `f_x(y);`, `pochhammer(x,k);`, `legendre_p(n,x);`, `derivabbrev:true$`, `'diff(f(x),x);`, `x[1];`: every one prints as `munder`, a subscript in wxMaxima |
+| 36 | label annotations (glue only, 2026-12-04) | `rat`, `taylor`, `[rat(x+1), 2]`, `intopois` and their opposites: the label text reads `(%o2)/R/`, `/T/`, `/P/` (Maxima's `checkrat`, also for a CRE inside a list); `altCopy` stays `%o2` |
 
 ## Interrupts
 

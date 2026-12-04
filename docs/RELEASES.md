@@ -40,6 +40,9 @@ wxMaxima stay in `docs/PARITY.md`.
   lines, and the wide ones still scroll.
 - **Help for embedded plots** (done 2026-12-03). F1 on `wxplot2d`, `wxdraw3d`, `wxhistogram` and the other functions
   that draw in the worksheet opens the manual's page for the function they call (`plot2d`, `draw3d`, `histogram`).
+- **Rational and series labels** (done 2026-12-04). Output labels show Maxima's mark after them, as in wxMaxima:
+  `(%o2)/R/` for a result in canonical rational form (`rat`), `/T/` for a Taylor series, `/P/` for a Poisson
+  series. Copies and HTML and LaTeX exports keep it.
 - **`.wxmx` files** carry local times inside, not UTC (done 2026-12-02).
 
 ### Checks before this release

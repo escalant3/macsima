@@ -1,0 +1,7 @@
+# Output label annotations: (%oN)/R/ after rat, /T/ after taylor, /P/ after intopois.
+wait 3
+type r: m^2*x^2+x^2+2*b*m*x-6*m*x-4*x+b^2-6*b+13$ rat(r,x); rat(r,m); taylor(exp(x),x,0,3); intopois(a*cos(u)); ratdisrep(rat(x+1));
+key return shift
+wait 4
+dump .build/keyscripts/annotations-1.json
+shot .build/keyscripts/annotations-1.png

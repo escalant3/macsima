@@ -1,0 +1,9 @@
+# Output label annotations from Maxima's checkrat: /R/ (CRE form), /T/ (Taylor series), /P/ (Poisson series).
+r: m^2*x^2+x^2+2*b*m*x-6*m*x-4*x+b^2-6*b+13;
+rat(r,x);
+rat(r,m);
+taylor(exp(x),x,0,3);
+[rat(x+1), 2];
+outofpois(intopois(a*cos(u)));
+intopois(a*cos(u));
+ratdisrep(rat(x+1));
