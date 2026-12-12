@@ -45,6 +45,8 @@ wxMaxima stay in `docs/PARITY.md`.
 - **Rational and series labels** (done 2026-12-04). Output labels show Maxima's mark after them, as in wxMaxima:
   `(%o2)/R/` for a result in canonical rational form (`rat`), `/T/` for a Taylor series, `/P/` for a Poisson
   series. Copies and HTML and LaTeX exports keep it.
+- **Clicks near a symbol's edge** (done 2026-12-12). A click or Shift-click in math within a point of a symbol's right
+  edge selected the next symbol too (`d+` for `d`).
 - **`.wxmx` files** carry local times inside, not UTC (done 2026-12-02).
 
 ### Checks before this release
@@ -70,7 +72,8 @@ in `docs/RELEASING.md` waits for them.
   windows follow Light and Dark.
 - [ ] **Headings**: the sizes of subsubsection, heading 5 and heading 6 next to each other and to text.
 - [ ] **Shift-click in math**: click one term of a sum, Shift-click another; also across a broken line and in a matrix.
-- [ ] **UI tests** (`Tests/UITests/README.md`): not run since the evaluation is followed.
+- [x] **UI tests** (`Tests/UITests/README.md`): run 2026-12-12. 16 of 17 passed; `testSelectInsideMath` found the click
+  bug above and passed on its own after the fix.
 
 ## 0.4.1 (2026-11-12)
 

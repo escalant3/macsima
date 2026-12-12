@@ -173,6 +173,13 @@ public struct MathLayout: Sendable {
         }
     }
 
+    /// What a click at `point` selects. The rectangle is far smaller than a
+    /// point: one a point wide took in the neighbour too (`d+` for `d`) when
+    /// the click was just before the edge between them.
+    public func select(at point: CGPoint) -> MathSelection? {
+        select(CGRect(x: point.x, y: point.y, width: 0.001, height: 0.001))
+    }
+
     /// Nodes whose children are drawn one after another, as a row.
     static let rows: Set<String> = ["math", "mth", "mrow", "r", "d", "mtd", "hl", "cj", "a", "p", "q"]
 
@@ -229,7 +236,7 @@ public struct MathLayout: Sendable {
     /// What Shift-clicking at `point` selects after `anchor`: everything from
     /// one to the other (MathTree.joining). Nil when the point misses the math.
     public func extend(_ anchor: MathSelection, to point: CGPoint) -> MathSelection? {
-        select(CGRect(x: point.x, y: point.y, width: 1, height: 1)).map { normalized(tree.joining(anchor, $0)) }
+        select(at: point).map { normalized(tree.joining(anchor, $0)) }
     }
 
     /// Where the selection is drawn, line by line.

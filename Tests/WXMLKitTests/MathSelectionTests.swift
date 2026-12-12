@@ -60,6 +60,14 @@ struct MathSelectionTests {
         #expect(l.select(point(80, 10)) == nil)
     }
 
+    @Test func aClickJustBeforeAnEdgeSelectsOneSymbol() throws {
+        let l = try layout(sum, sumRects)
+        #expect(l.select(at: CGPoint(x: 29.7, y: 10)) == .node(4))
+        #expect(l.select(at: CGPoint(x: 30.3, y: 10)) == .node(5))
+        #expect(l.select(at: CGPoint(x: 80, y: 10)) == nil)
+        #expect(l.extend(.node(2), to: CGPoint(x: 29.7, y: 10)) == .run(parent: 1, first: 2, last: 4))
+    }
+
     @Test func aDragSelectsTheRunOfChildrenItTouches() throws {
         let l = try layout(sum, sumRects)
         let all = l.select(drag(5, 10, 45, 10))

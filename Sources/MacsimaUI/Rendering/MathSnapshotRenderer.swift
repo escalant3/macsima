@@ -270,7 +270,7 @@ public struct MathImageOutputView: View {
         guard let layout, let onSelect,
               hypot(g.translation.width, g.translation.height) < Self.clickDistance else { return }
         if extend(to: g.location) { return }
-        let hit = layout.select(CGRect(x: g.location.x, y: g.location.y, width: 1, height: 1))
+        let hit = layout.select(at: g.location)
         if let hit, hit == lastClick, let selection {
             onSelect(layout.enclosing(selection) ?? selection)
         } else {
