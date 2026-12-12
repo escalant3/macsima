@@ -1,0 +1,12 @@
+# Cmd+Return evaluates the cell and keeps the cursor in it: edit and run again.
+wait 3
+type 2+2;
+key return cmd
+wait 2
+dump .build/keyscripts/stay-1.json
+key a cmd
+type 3+3;
+key return cmd
+wait 2
+dump .build/keyscripts/stay-2.json
+quit

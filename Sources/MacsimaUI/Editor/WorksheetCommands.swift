@@ -17,6 +17,9 @@ struct WorksheetCommands: Commands {
             Button("Evaluate Cell") { if let id = controller?.focusedCell { controller?.evaluateAndAdvance(id) } }
                 .keyboardShortcut(.return, modifiers: .shift)
                 .disabled(controller?.focusedCell == nil)
+            Button("Evaluate Cell and Stay") { if let id = controller?.focusedCell { controller?.evaluateAndStay(id) } }
+                .keyboardShortcut(.return, modifiers: .command)
+                .disabled(controller?.focusedCell == nil)
             Button("Evaluate All Cells") { controller?.evaluateAll() }
                 .keyboardShortcut("r", modifiers: .command)
             Divider()

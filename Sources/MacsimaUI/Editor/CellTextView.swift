@@ -10,6 +10,8 @@ import WorksheetKit
 final class CellTextView: NSTextView {
     /// Shift+Return.
     var onEvaluate: (() -> Void)?
+    /// Cmd+Return: evaluate, and keep the cursor in this cell.
+    var onEvaluateAndStay: (() -> Void)?
     /// The view became first responder (a click, Tab, or a focus request).
     var onFocus: (() -> Void)?
     /// Set when the controller asked for this cell's focus before the view
@@ -506,6 +508,11 @@ final class CellTextView: NSTextView {
         if event.keyCode == 36 || event.keyCode == 76, flags == .shift {   // Return, keypad Enter
             closeCompletion()
             onEvaluate?()
+            return
+        }
+        if event.keyCode == 36 || event.keyCode == 76, flags == .command {
+            closeCompletion()
+            onEvaluateAndStay?()
             return
         }
         super.keyDown(with: event)

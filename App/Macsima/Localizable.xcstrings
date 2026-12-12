@@ -732,6 +732,16 @@
         }
       }
     },
+    "Evaluate Cell and Stay" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evaluar celda y quedarse"
+          }
+        }
+      }
+    },
     "Evaluating…" : {
       "comment" : "Maxima's state in the toolbar",
       "localizations" : {

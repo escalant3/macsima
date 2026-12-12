@@ -202,6 +202,16 @@ elif script == "advance-basics":
           "Shift+Return on the last cell moves to a new code cell; typing goes there")
     check(c[2]["focused"], "the new cell has the focus")
     check(any("math %o2 6" in o for o in c[1]["outputs"]), "the second cell was evaluated: 6")
+elif script == "stay-basics":
+    d1 = dump("stay", 1)
+    c = d1["cells"]
+    check([(x["input"], x["label"]) for x in c] == [("2+2;", 1)], f"Cmd+Return adds no cell: {c}")
+    check(c[0]["focused"] and d1["editor"]["selection"] == [4, 0], f"the cursor stays at the end of the cell: {d1['editor']}")
+    check(any("math %o1 4" in o for o in c[0]["outputs"]), "the cell was evaluated: 4")
+    d2 = dump("stay", 2)
+    c = d2["cells"]
+    check([(x["input"], x["label"]) for x in c] == [("3+3;", 2)], f"the same cell, edited, runs again: {c}")
+    check(c[0]["focused"] and c[0]["outputs"] == ["math %o2 6"], f"still focused, its new output replaces the old: {c[0]}")
 elif script == "advance-existing":
     def focused(n):
         return [i for i, c in enumerate(dump("advance-existing", n)["cells"]) if c["focused"]]

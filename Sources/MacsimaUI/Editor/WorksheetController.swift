@@ -306,6 +306,7 @@ public final class WorksheetController {
         editor.undoSource = { [weak self] in self?.undoManager }
         editor.onFocus = { [weak self] in self?.editorTookFocus(id) }
         editor.onEvaluate = { [weak self] in self?.evaluateAndAdvance(id) }
+        editor.onEvaluateAndStay = { [weak self] in self?.evaluateAndStay(id) }
         editor.onLeave = { [weak self] up, x in self?.leave(id, up: up, x: x) ?? false }
         editor.onSelectCells = { [weak self] up in self?.startCellSelection(from: id, up: up) }
         editor.onPasteCells = { [weak self] in self?.pasteCells(after: id) ?? false }
@@ -834,6 +835,13 @@ public final class WorksheetController {
                 focusedCell = document.insertCell(.code, after: cells.last?.id, undo: undoManager)
             }
         }
+    }
+
+    /// Cmd+Return: evaluates the cell and keeps the cursor where it is, to
+    /// edit and run the same cell again (not in wxMaxima).
+    public func evaluateAndStay(_ id: UUID) {
+        beginFollowing(runningCells: false)
+        evaluate(id)
     }
 
     public func evaluate(_ id: UUID) {

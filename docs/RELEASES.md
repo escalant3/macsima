@@ -6,6 +6,8 @@ wxMaxima stay in `docs/PARITY.md`.
 
 ## Next
 
+- **Evaluate and stay** (done 2026-12-07). ⌘Return (Cell › Evaluate Cell and Stay) runs the cell and leaves the
+  cursor in it, to edit and run a block again while debugging. Shift+Return still moves on, as in wxMaxima.
 - **Find in the manual panel** (done 2026-12-02). A find field under the manual's search field marks every match on
   the page, in prose and examples, and steps through them (Return, ⌘G, ⌘⇧G). ⌘⇧F goes there from anywhere, ⌘F while
   the focus is in the panel. It searches the page shown, not the whole manual.
