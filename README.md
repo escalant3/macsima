@@ -38,9 +38,11 @@ allow it. Releasing is described in [`docs/RELEASING.md`](docs/RELEASING.md).
 Building needs Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`). From the
 repository root:
 
-    xcodegen generate
-    xcodebuild -project Macsima.xcodeproj -scheme Macsima -derivedDataPath .build/xcode build
-    open .build/xcode/Build/Products/Debug/Macsima.app
+    make run                     # build the debug app and open it
+    make run FILE=sheet.wxmx     # the same, with a worksheet
+
+`make` lists the other commands. The debug app shows an orange DEV tag in its bottom bar and a DEV badge on its
+Dock icon, so you can tell it from an installed Macsima. Each `make run` opens a new copy of the app.
 
 At launch you get an Open panel, as with most document apps. Click New Document for an empty worksheet, or pick
 a `.wxmx` or `.wxm` file. Cmd+N also opens a new worksheet.
@@ -51,7 +53,7 @@ place, so open a copy if the original must stay exactly as it is.
 
 To see every cell and output kind, open the demo worksheet:
 
-    open .build/xcode/Build/Products/Debug/Macsima.app --args -MacsimaDemoWorksheet YES
+    make demo
 
 The [manual](docs/MANUAL.md) covers everything else.
 
@@ -84,11 +86,10 @@ Things to know:
 
 ## Tests
 
-    swift build
-    swift test                             # read the "Test run with N tests" line
-    Tests/Fixtures/keyscripts/run.sh eval-basics   # key scripts drive the debug app
-    xcodebuild -project Macsima.xcodeproj -scheme Macsima -derivedDataPath .build/xcode \
-        -destination 'platform=macOS' test # XCUITests: real keystrokes, take over keyboard and mouse
+    make test                        # read the "Test run with N tests" line
+    make verify                      # math images match their math
+    make keys SCRIPT=eval-basics     # key scripts drive the debug app
+    make uitest                      # XCUITests: real keystrokes, take over keyboard and mouse
 
 See `Tests/UITests/README.md` for what the UI tests need.
 

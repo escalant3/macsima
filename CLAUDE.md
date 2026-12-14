@@ -21,6 +21,7 @@ Read `docs/BOOTSTRAP.md` before any work. Its wire protocol reference and roadma
 - Small commits, one topic each.
 
 ## Commands
+- Shortcuts: `make` lists them. `make run` builds and opens a new copy of the debug app (`FILE=` opens a worksheet); use it to check the app by hand. The debug app is marked DEV (bottom bar, Dock badge), except in key scripts and UI tests.
 - Build: `swift build`
 - Test: `swift test`. The "Executed 0 tests" line is the XCTest runner and is expected when a package only uses Swift Testing. Read the Swift Testing line instead ("Test run with N tests ... passed") and check that N is above zero.
 - UI tests (real keystrokes, XCUITest): `xcodegen generate && xcodebuild -project Macsima.xcodeproj -scheme Macsima -derivedDataPath .build/xcode -destination 'platform=macOS' test`. Automation Mode is enabled without authentication on this Mac; they take over keyboard and mouse. See `Tests/UITests/README.md`.
