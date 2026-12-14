@@ -57,7 +57,8 @@ public enum MathHTML {
         :root { color-scheme: light dark; }
         html, body { margin: 0; padding: 0; background: transparent; }
         body { font: \(px(13)) -apple-system, sans-serif; color: CanvasText; overflow-y: hidden; }
-        .row { display: inline-flex; align-items: center; gap: \(gap); padding: \(px(3)) \(px(6)) \(px(3)) 0; }
+        /* Top: on the baseline, a row with an empty label starts below the page's top, and its picture is cut off. */
+        .row { display: inline-flex; vertical-align: top; align-items: center; gap: \(gap); padding: \(px(3)) \(px(6)) \(px(3)) 0; }
         .lbl { font: \(px(12)) ui-monospace, Menlo, monospace; color: #8a8a8e; min-width: \(px(CGFloat(labelWidth)));
                text-align: right; flex: none; }
         math { font-family: "STIX Two Math", math; font-size: \(px(CGFloat(mathSize))); }

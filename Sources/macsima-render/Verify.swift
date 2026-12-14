@@ -42,6 +42,40 @@ enum Verify {
         print(wrapFailures == 0 ? "PASS line breaks" : "FAIL: \(wrapFailures) line-break checks")
         let partFailures = await parts()
         print(partFailures == 0 ? "PASS parts" : "FAIL: \(partFailures) outputs with misplaced parts")
+        let clipFailures = await clipping()
+        print(clipFailures == 0 ? "PASS clipping" : "FAIL: \(clipFailures) images cut off their math")
+    }
+
+    /// Short math, with and without a label, at several zooms: the image
+    /// keeps clear pixels above and below the ink. The comparison with fresh
+    /// web views can't see this, because both use the size the page reports.
+    static func clipping() async -> Int {
+        var failures = 0
+        for number in ["121", "144", "169", "625"] {
+            let out = MathMLTranslator.translate("<math><mn>\(number)</mn></math>")
+            for label in [nil, "(%o7)"] as [String?] {
+                for scale in [0.75, 1, 1.5, 2] {
+                    let rendered = await MathSnapshotRenderer.shared.render(mathML: out.taggedMathML, label: label,
+                                                                            dark: false, scale: scale, width: 700)
+                    let margins = rendered.flatMap { inkMargins($0.image) }
+                    let ok = margins.map { $0.above > 0 && $0.below > 0 } ?? false
+                    if !ok { failures += 1 }
+                    print("\(ok ? "ok  " : "BAD ") clip \(number) \(label ?? "no label") at \(scale): "
+                          + (margins.map { "\($0.above) px above, \($0.below) px below" } ?? "nothing drawn"))
+                }
+            }
+        }
+        return failures
+    }
+
+    /// Clear pixel rows above and below what is drawn; nil for an empty image.
+    static func inkMargins(_ image: NSImage) -> (above: Int, below: Int)? {
+        guard let b = bitmap(image) else { return nil }
+        let inked = (0..<b.pixelsHigh).filter { y in
+            (0..<b.pixelsWide).contains { x in (b.colorAt(x: x, y: y)?.alphaComponent ?? 0) > 0.1 }
+        }
+        guard let first = inked.first, let last = inked.last else { return nil }
+        return (first, b.pixelsHigh - 1 - last)
     }
 
     /// Where the renderer says each part was drawn (selecting inside math):
