@@ -248,6 +248,9 @@ struct StatusBar: View {
                     .monospacedDigit()
                     .accessibilityIdentifier("status-time")
             }
+            #if DEBUG
+            if DevMark.isShown { DevTag() }
+            #endif
         }
         .font(.callout)
         .foregroundStyle(.secondary)
