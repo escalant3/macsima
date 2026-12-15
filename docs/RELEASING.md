@@ -72,7 +72,9 @@ Set the version once, the same value as `MARKETING_VERSION`:
 
 4. Update the appcast. `generate_appcast` signs the DMG with the key in your keychain and keeps the entries
    already in the folder's `appcast.xml`. If `.build/release/updates` is gone, first download the current
-   `appcast.xml` from the latest release into it. Release notes go next to the DMG as `Macsima-$version.md`.
+   `appcast.xml` from the latest release into it, and the older DMGs for the deltas
+   (`gh release download v0.4.1 -p 'Macsima-*.dmg'`, once per older tag). Keep a copy of the downloaded
+   `appcast.xml` to compare against afterwards. Release notes go next to the DMG as `Macsima-$version.md`.
    `--embed-release-notes` puts them inside the appcast: without it the appcast links to a `.md` under
    `releases/latest/download/`, which is not a release asset and would point at the wrong release anyway
    (0.3's entry had that broken link; it was removed from the local appcast afterwards).
@@ -82,12 +84,17 @@ Set the version once, the same value as `MARKETING_VERSION`:
        $sparkle/generate_appcast --embed-release-notes --download-url-prefix \
            https://github.com/escalant3/macsima/releases/download/v$version/ .build/release/updates
 
-   Then check `appcast.xml` (seen with 0.4):
+   Then check `appcast.xml` (seen with 0.4 and 0.5):
    - `--download-url-prefix` rewrites every entry's URL, older releases' too. Point each older DMG back at its
      own tag (`.../download/v0.3/Macsima-0.3.dmg`). Editing the file is safe: the signatures are per file, and
      the feed itself is not signed.
    - With an older DMG in the folder, it also makes a delta update (`Macsima<build>-<old build>.delta`) listed
      under the new tag. Attach it in step 5, or Sparkle's delta download fails and it falls back to the full DMG.
+   - With only the older DMGs in the folder (seen with 0.5), it dropped the release notes of the older entries,
+     because their `.md` files were missing, and removed the oldest entry (0.3). Sparkle shows the notes of every
+     version a user skips, so compare each older entry with the copy you kept: apart from the URLs above, it
+     should be unchanged. Put back what is missing from the copy, then check the file still parses
+     (`xmllint --noout appcast.xml`).
 
 5. Tag and publish. Attach the DMG, the delta and the appcast, and don't mark the release as a pre-release (the feed follows "latest"):
 
