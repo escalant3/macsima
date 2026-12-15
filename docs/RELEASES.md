@@ -6,6 +6,10 @@ wxMaxima stay in `docs/PARITY.md`.
 
 ## Next
 
+Nothing yet.
+
+## 0.5 (2026-12-15)
+
 - **Evaluate and stay** (done 2026-12-07). ⌘Return (Cell › Evaluate Cell and Stay) runs the cell and leaves the
   cursor in it, to edit and run a block again while debugging. Shift+Return still moves on, as in wxMaxima.
 - **Find in the manual panel** (done 2026-12-02). A find field under the manual's search field marks every match on
@@ -51,27 +55,26 @@ wxMaxima stay in `docs/PARITY.md`.
 
 ### Checks before this release
 
-By hand, on a build of `main`: the key scripts can't see or do these. Tick them off here; step 1 of "Each release"
-in `docs/RELEASING.md` waits for them.
+By hand, on a build of `main`: the key scripts can't see or do these. All passed (2026-12-15).
 
-- [ ] **Notifications** (best with a Developer ID signed build; macOS may refuse an ad-hoc one). Run
+- [x] **Notifications** (best with a Developer ID signed build; macOS may refuse an ad-hoc one). Run
   `for k thru 10^8 do sin(0.5); asksign(x);` and switch to another app: macOS asks for permission the first time,
   the Dock icon bounces, the banner shows, and a click on it opens the worksheet at its question. Also the notices
   for an error and for a finished run, and none with the setting off (Settings › Worksheet). Then set the "Following
   the evaluation" row in `docs/PARITY.md` to done.
-- [ ] **Looks**, in light and dark mode: the bars of waiting, running and asking cells, the running statement's
+- [x] **Looks**, in light and dark mode: the bars of waiting, running and asking cells, the running statement's
   background, and the status bar while a question waits.
-- [ ] **Scrolling away** with the trackpad during Evaluate All stops the following; Follow Evaluation and Go to
+- [x] **Scrolling away** with the trackpad during Evaluate All stops the following; Follow Evaluation and Go to
   Question in the status bar (clicked) pick it up again.
-- [ ] **File names** in a worksheet in Documents or Desktop: macOS may ask once for access to the folder at the first
+- [x] **File names** in a worksheet in Documents or Desktop: macOS may ask once for access to the folder at the first
   Esc in a string. Save As to another folder moves the working directory: `load` finds a file there.
-- [ ] **Commands on a result**: select part of an output with the mouse and use the context menu (the key script acts on
+- [x] **Commands on a result**: select part of an output with the mouse and use the context menu (the key script acts on
   whole outputs only).
-- [ ] **Settings › Maxima**: how the options field and Startup files look; Show in Finder opens `~/.maxima`.
-- [ ] **Settings › Appearance**: how the tab looks; pick a colour with the wells; Use Standard Colors; math and open
+- [x] **Settings › Maxima**: how the options field and Startup files look; Show in Finder opens `~/.maxima`.
+- [x] **Settings › Appearance**: how the tab looks; pick a colour with the wells; Use Standard Colors; math and open
   windows follow Light and Dark.
-- [ ] **Headings**: the sizes of subsubsection, heading 5 and heading 6 next to each other and to text.
-- [ ] **Shift-click in math**: click one term of a sum, Shift-click another; also across a broken line and in a matrix.
+- [x] **Headings**: the sizes of subsubsection, heading 5 and heading 6 next to each other and to text.
+- [x] **Shift-click in math**: click one term of a sum, Shift-click another; also across a broken line and in a matrix.
 - [x] **UI tests** (`Tests/UITests/README.md`): run 2026-12-12. 16 of 17 passed; `testSelectInsideMath` found the click
   bug above and passed on its own after the fix.
 
